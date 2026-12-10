@@ -120,10 +120,7 @@ export default function App() {
       </a>
 
       <header className="sticky top-0 z-20 border-b border-rule bg-paper/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 md:px-8">
-          <a href="#top" className={`whitespace-nowrap font-serif text-[19px] font-semibold tracking-tight text-navy-900 ${focusRing}`}>
-            Marc Fuentes
-          </a>
+        <div className="mx-auto flex max-w-6xl items-center justify-end px-5 py-4 md:px-8">
           <nav aria-label="Sections">
             <ul className="flex gap-4 text-[13.5px] text-slate-600 sm:gap-7">
               {NAV.map((n) => (
@@ -177,7 +174,7 @@ export default function App() {
         </section>
 
         {/* Expertise */}
-        <Section id="expertise" number="01" title="Expertise" intro="Where I add the most value to a finance team.">
+        <Section id="expertise" number="01" title="Expertise" intro="Where I’m most useful, and most likely to volunteer.">
           <ul className="grid gap-px border border-rule bg-rule sm:grid-cols-2">
             {expertise.map((e) => (
               <li key={e.title} className="bg-white p-6">
@@ -191,7 +188,7 @@ export default function App() {
 
         {/* Selected work: only projects switched on in content.ts */}
         {visibleProjects.length > 0 && (
-          <Section id="work" number="02" title="Selected work" intro="Independent projects. Each one is live: open it and work through a scenario.">
+          <Section id="work" number="02" title="Selected work" intro="Things I build after hours because I can’t help myself. Each one is live, so go poke at it.">
             <div className="space-y-10">
               {visibleProjects.map((p) => (
                 <ProjectFeature key={p.slug} p={p} />
@@ -273,9 +270,9 @@ export default function App() {
           <div>
             <p className="text-[12px] font-semibold tracking-[0.18em] text-gold-200 uppercase">Contact</p>
             <h2 id="contact-title" className="mt-3 max-w-2xl font-serif text-[32px] leading-tight font-semibold md:text-[40px]">
-              Let’s discuss your planning, modelling or reporting needs.
+              Got a model that needs building, or a spreadsheet that needs rescuing?
             </h2>
-            <p className="mt-4 max-w-xl text-[15px] text-white/75">The best way to reach me is a message on LinkedIn.</p>
+            <p className="mt-4 max-w-xl text-[15px] text-white/75">Say hi on LinkedIn. I reply faster than month-end closes.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <a

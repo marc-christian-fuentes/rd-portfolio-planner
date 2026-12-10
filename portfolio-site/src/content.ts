@@ -20,8 +20,8 @@ export const profile = {
   location: 'Greater Vancouver, BC',
   // A draft intro in my words. Rewrite it in your own voice.
   intro:
-    'Finance professional focused on FP&A, financial modelling and the systems behind them. I build models that turn operating plans into decisions leaders can act on, from forecasts and unit economics to compensation design and post-acquisition integration.',
-  current: 'FP&A and Systems Analyst, Novarc Technologies',
+    'I turn “what if we…” into a model you can actually click through. I work in FP&A, building forecasts, unit economics and the occasional spreadsheet that’s grown a little too ambitious, so leaders can make the call with real numbers behind it.',
+  current: 'FP&A and Systems Analyst at Novarc Technologies, where I am brewing with AI & Finance’s newest ingredients',
   links: {
     linkedin: 'https://www.linkedin.com/in/marc-christian-fuentes',
     github: 'https://github.com/marc-christian-fuentes',
@@ -39,23 +39,23 @@ export const credentials = [
 export const expertise = [
   {
     title: 'Planning and forecasting',
-    text: 'Budgets, rolling forecasts and variance analysis that tie operating plans to the P&L.',
+    text: 'Budgets and rolling forecasts that tie the plan to the P&L, plus the variance story for when they don’t.',
   },
   {
     title: 'Financial modelling',
-    text: 'Driver-based models, unit economics and scenario analysis, delivered as live, auditable Excel.',
+    text: 'Driver-based models and scenarios, built so the next person can audit them without a decoder ring.',
   },
   {
     title: 'Sales and compensation analytics',
-    text: 'Commission plan design, sales efficiency and customer-segment profitability.',
+    text: 'Commission plans people actually trust, and the data on which customers are worth chasing.',
   },
   {
     title: 'M&A integration',
-    text: 'Bringing acquired businesses’ planning and reporting into one consistent process.',
+    text: 'Folding newly acquired teams into one planning and reporting rhythm without losing a month-end.',
   },
   {
     title: 'Finance systems',
-    text: 'Automating reporting and connecting planning data across tools, with Python and Google Cloud.',
+    text: 'Automating the reports nobody wants to build by hand, with Python and Google Cloud.',
   },
 ];
 

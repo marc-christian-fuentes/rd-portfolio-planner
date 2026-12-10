@@ -1,6 +1,6 @@
 /**
  * EVERYTHING THE SITE SAYS LIVES HERE.
- * Edit this file to update your experience, skills or links; the page
+ * Edit this file to update your projects, experience, skills or links; the page
  * rebuilds itself from it. Content comes from your LinkedIn profile export.
  */
 
@@ -10,30 +10,80 @@ export const profile = {
   location: 'Greater Vancouver, BC',
   // A draft intro in my words, based on your current role. Rewrite it in your own voice.
   intro:
-    'I work where finance meets systems: building the models, processes and tools that turn operating plans into numbers leaders can act on. Currently FP&A and Systems Analyst at Novarc Technologies.',
+    'I build finance tools you can click through: planning apps, cost models and Excel workbooks that stay live. By day I’m the FP&A and Systems Analyst at Novarc Technologies, turning operating plans into numbers leaders can act on.',
   links: {
     linkedin: 'https://www.linkedin.com/in/marc-christian-fuentes',
     github: 'https://github.com/marc-christian-fuentes',
   },
 };
 
-export const featuredProject = {
-  name: 'greenlight.',
-  tagline: 'R&D investment planning',
-  summary:
-    'A working demo of how R&D, project management, sales, manufacturing and leadership can plan from one shared project and ROI model, instead of five disconnected spreadsheets.',
-  highlights: [
-    'ROI calculator with multi-year cash flows, WACC and mid-year discounting, and live NPV, IRR and discounted payback.',
-    'One shared model: sales plans set units and price, manufacturing’s itemised unit costs replace margin estimates, and proposed hires flow straight into ROI and the forecast.',
-    'Quarterly planning with “Rank by comparing”: leaders pick between two projects at a time, and a binary insertion sort builds the full ranking from those choices.',
-    'Excel export with live formulas, checked against an independent spreadsheet engine (all 676 formulas match the app).',
-    'Eight role-based views (no logins), a P&L forecast, roadmap, capacity planning and an approval chain for new hires.',
-  ],
-  stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Zustand', 'ExcelJS', 'Vercel'],
-  liveUrl: 'https://rd-portfolio-planner.vercel.app',
-  codeUrl: 'https://github.com/marc-christian-fuentes/rd-portfolio-planner',
-  note: 'All companies, people and numbers in the demo are fictional.',
-};
+/**
+ * YOUR PROJECTS. The page shows them in this order.
+ * To add one, copy a block below, change the words and links, and drop a
+ * screenshot into public/projects/ (any size works; 16:10 looks best).
+ * Leave liveUrl or codeUrl out if a project doesn't have one.
+ */
+export interface Project {
+  slug: string;
+  name: string;
+  tagline: string;
+  year: string;
+  summary: string;
+  highlights: string[];
+  stack: string[];
+  image: string;
+  imageAlt: string;
+  liveUrl?: string;
+  liveLabel?: string;
+  codeUrl?: string;
+  note?: string;
+}
+
+export const projects: Project[] = [
+  {
+    slug: 'greenlight',
+    name: 'greenlight.',
+    tagline: 'R&D investment planning',
+    year: '2026',
+    summary:
+      'A working demo of how R&D, project management, sales, manufacturing and leadership can plan from one shared project and ROI model, instead of five disconnected spreadsheets.',
+    highlights: [
+      'ROI calculator with multi-year cash flows, WACC and mid-year discounting, and live NPV, IRR and discounted payback.',
+      'One shared model: sales plans set units and price, manufacturing’s itemised unit costs replace margin estimates, and proposed hires flow straight into ROI and the forecast.',
+      'Quarterly planning with “Rank by comparing”: leaders pick between two projects at a time, and a binary insertion sort builds the full ranking from those choices.',
+      'Excel export with live formulas, checked against an independent spreadsheet engine (all 676 formulas match the app).',
+      'Eight role-based views (no logins), a P&L forecast, roadmap, capacity planning and an approval chain for new hires.',
+    ],
+    stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Zustand', 'ExcelJS', 'Vercel'],
+    image: '/projects/greenlight.jpg',
+    imageAlt: 'greenlight. portfolio summary: revenue, cost and NPV by product platform, and projects grouped by phase.',
+    liveUrl: 'https://rd-portfolio-planner.vercel.app',
+    liveLabel: 'Open the live demo',
+    codeUrl: 'https://github.com/marc-christian-fuentes/rd-portfolio-planner',
+    note: 'No sign-up needed: switch roles with “View as” at the top of the app. All companies, people and numbers are fictional.',
+  },
+  {
+    slug: 'ai-cost-model',
+    name: 'AI Implementation Cost Model',
+    tagline: 'What will AI actually cost your team?',
+    year: '2026',
+    summary:
+      'An interactive model that prices out what it would cost a team to use AI every day, comparing 17 models from Anthropic, OpenAI, Google, xAI and DeepSeek, and weighing that cost against the time it saves.',
+    highlights: [
+      'Describe the team (role, headcount, region, working hours, prompt efficiency and work intensity) and see the monthly bill for every model side by side.',
+      'Goes past list prices: prompt caching, batch and off-peak discounts, long-context surcharges, local currency and tax, plus total cost of ownership against the value of time saved.',
+      'Downloads a live Excel workbook: a dashboard with five native charts, editable inputs and a sensitivity sheet, where every figure is a formula that mirrors the on-screen calculation.',
+      'Shareable links to any scenario. Runs entirely in the browser with no server.',
+    ],
+    stack: ['JavaScript', 'Chart.js', 'JSZip', 'Excel (.xlsx)', 'Vercel'],
+    image: '/projects/ai-cost-model.jpg',
+    imageAlt: 'AI Implementation Cost Model: team inputs on the left and a bar chart of monthly AI cost by model.',
+    liveUrl: 'https://ai-cost-model-nine.vercel.app',
+    liveLabel: 'Try the model',
+    codeUrl: 'https://github.com/marc-christian-fuentes/ai-cost-model',
+    note: 'Prices as of December 2026. Always confirm current rates with each provider.',
+  },
+];
 
 export interface Role {
   title: string;

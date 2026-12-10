@@ -1,40 +1,27 @@
 /**
- * The portfolio site: one page, built from content.ts.
- * Sections: intro, featured project (greenlight.), experience,
- * skills and certifications, education, contact.
+ * The projects showcase: one page, built from content.ts.
+ * Sections: intro, projects (one card per entry in `projects`),
+ * experience, skills and certifications, education, contact.
  */
 import type { ReactNode } from 'react';
-import { certifications, education, experience, featuredProject, profile, skills } from './content';
+import { certifications, education, experience, profile, projects, skills, type Project } from './content';
 
 const NAV = [
-  { href: '#work', label: 'Work' },
+  { href: '#projects', label: 'Projects' },
   { href: '#experience', label: 'Experience' },
   { href: '#skills', label: 'Skills' },
   { href: '#contact', label: 'Contact' },
 ];
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 py-12 md:py-16">
-      <h2 id={`${id}-title`} className="mb-6 text-[13px] font-semibold tracking-wide text-moss-600">
+      <h2 id={`${id}-title`} className="text-[13px] font-semibold tracking-wide text-moss-600">
         {title}
       </h2>
-      {children}
+      {intro && <p className="mt-2 max-w-2xl text-[15px] text-moss-700">{intro}</p>}
+      <div className="mt-6">{children}</div>
     </section>
-  );
-}
-
-/** The greenlight. traffic-light mark, same drawing as the app's logo. */
-function TrafficLight({ size = 34 }: { size?: number }) {
-  return (
-    <svg width={(size * 14) / 26} height={size} viewBox="0 0 14 26" aria-hidden="true">
-      <rect x="0.5" y="0.5" width="13" height="25" rx="4" fill="#141a0e" stroke="#4f6a2c" />
-      <circle cx="7" cy="6" r="2.6" fill="#5b2a22" />
-      <circle cx="7" cy="13" r="2.6" fill="#5c4a1a" />
-      <circle cx="7" cy="20" r="4" fill="#8fe07a" opacity="0.25" />
-      <circle cx="7" cy="20" r="2.8" fill="#7fd46a" />
-      <circle cx="6.1" cy="19.1" r="0.8" fill="#e6ffd9" opacity="0.9" />
-    </svg>
   );
 }
 
@@ -43,8 +30,92 @@ const buttonPrimary =
 const buttonSecondary =
   'inline-flex items-center gap-2 rounded-md border border-moss-300 bg-white px-4 py-2 text-[14px] font-medium text-moss-800 hover:border-moss-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss-600';
 
+/** A screenshot in a simple browser frame, linking to the live project. */
+function Screenshot({ p }: { p: Project }) {
+  const frame = (
+    <div className="overflow-hidden rounded-[10px] border border-moss-300 bg-white shadow-[0_12px_32px_-12px_rgba(26,33,18,0.35)] transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+      <div className="flex items-center gap-1.5 border-b border-moss-200 bg-moss-100 px-3 py-2" aria-hidden="true">
+        <span className="size-2.5 rounded-full bg-moss-300" />
+        <span className="size-2.5 rounded-full bg-moss-300" />
+        <span className="size-2.5 rounded-full bg-moss-300" />
+        {p.liveUrl && (
+          <span className="ml-2 truncate rounded bg-white px-2 py-0.5 text-[11px] text-moss-500">
+            {p.liveUrl.replace('https://', '')}
+          </span>
+        )}
+      </div>
+      <img src={p.image} alt={p.imageAlt} width={1280} height={800} loading="lazy" className="block aspect-[16/10] w-full object-cover object-top" />
+    </div>
+  );
+  return p.liveUrl ? (
+    <a href={p.liveUrl} target="_blank" rel="noreferrer" className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-moss-600" aria-label={`${p.liveLabel ?? 'Open'}: ${p.name}`}>
+      {frame}
+    </a>
+  ) : (
+    frame
+  );
+}
+
+function ProjectCard({ p, index }: { p: Project; index: number }) {
+  const flip = index % 2 === 1;
+  return (
+    <article id={p.slug} aria-labelledby={`${p.slug}-title`} className="scroll-mt-20 rounded-[16px] border border-moss-200 bg-white p-5 md:p-8">
+      <div className={`grid items-start gap-8 lg:grid-cols-[1.1fr_1fr] ${flip ? 'lg:[&>*:first-child]:order-2' : ''}`}>
+        <Screenshot p={p} />
+        <div>
+          <p className="text-[13px] font-medium text-moss-500">
+            <span className="tabular-nums">{String(index + 1).padStart(2, '0')}</span> · {p.year}
+          </p>
+          <h3 id={`${p.slug}-title`} className="mt-1 text-[26px] leading-tight font-semibold tracking-tight text-moss-900">
+            {p.name}
+          </h3>
+          <p className="mt-1 text-[15px] font-medium text-moss-600">{p.tagline}</p>
+          <p className="mt-4 text-[15px] leading-relaxed text-moss-800">{p.summary}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            {p.liveUrl && (
+              <a href={p.liveUrl} target="_blank" rel="noreferrer" className={buttonPrimary}>
+                {p.liveLabel ?? 'Open it'}
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {p.codeUrl && (
+              <a href={p.codeUrl} target="_blank" rel="noreferrer" className={buttonSecondary}>
+                View the code
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-8 grid gap-6 border-t border-moss-200 pt-6 md:grid-cols-[1fr_220px]">
+        <div>
+          <h4 className="text-[13px] font-semibold text-moss-600">What it does</h4>
+          <ul className="mt-3 space-y-2.5">
+            {p.highlights.map((h) => (
+              <li key={h} className="flex gap-3 text-[14.5px] leading-relaxed text-moss-800">
+                <span className="mt-2 size-1.5 shrink-0 rounded-full bg-moss-600" aria-hidden="true" />
+                {h}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h4 className="text-[13px] font-semibold text-moss-600">Built with</h4>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {p.stack.map((s) => (
+              <li key={s} className="rounded-full bg-sage-100 px-2.5 py-0.5 text-[12px] font-medium text-moss-800">
+                {s}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      {p.note && <p className="mt-5 text-[13px] text-moss-500">{p.note}</p>}
+    </article>
+  );
+}
+
 export default function App() {
-  const p = featuredProject;
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">
@@ -52,7 +123,7 @@ export default function App() {
       </a>
 
       <header className="sticky top-0 z-20 border-b border-moss-200 bg-moss-50/95 backdrop-blur">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 md:px-6">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 md:px-6">
           <a href="#top" className="text-[16px] font-semibold tracking-tight">
             Marc Fuentes
           </a>
@@ -70,16 +141,16 @@ export default function App() {
         </div>
       </header>
 
-      <main id="main" className="mx-auto max-w-4xl px-4 md:px-6">
+      <main id="main" className="mx-auto max-w-5xl px-4 md:px-6">
         {/* Intro */}
         <section id="top" className="pt-14 pb-6 md:pt-20">
           <p className="text-[14px] text-moss-600">{profile.location}</p>
           <h1 className="mt-2 text-[36px] leading-tight font-semibold tracking-tight md:text-[48px]">{profile.name}</h1>
           <p className="mt-2 text-[18px] font-medium text-moss-700 md:text-[20px]">{profile.headline}</p>
-          <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-moss-800">{profile.intro}</p>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-moss-800">{profile.intro}</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <a href="#work" className={buttonPrimary}>
-              See my featured project
+            <a href="#projects" className={buttonPrimary}>
+              See my projects
             </a>
             <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className={buttonSecondary}>
               LinkedIn
@@ -88,49 +159,33 @@ export default function App() {
               GitHub
             </a>
           </div>
+          <nav aria-label="Projects" className="mt-10 border-t border-moss-200 pt-5">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[14px]">
+              {projects.map((p, i) => (
+                <li key={p.slug}>
+                  <a href={`#${p.slug}`} className="text-moss-700 hover:text-moss-900 hover:underline">
+                    <span className="text-moss-500 tabular-nums">{String(i + 1).padStart(2, '0')}</span> {p.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </section>
 
-        {/* Featured project */}
-        <Section id="work" title="Featured project">
-          <article className="overflow-hidden rounded-[14px] border border-moss-200 bg-white">
-            <div className="flex flex-wrap items-center gap-4 bg-moss-800 px-6 py-5 text-white">
-              <TrafficLight />
-              <div>
-                <h3 className="text-[24px] leading-none font-semibold tracking-tight">
-                  {p.name.replace('.', '')}
-                  <span className="text-sage-300">.</span>
-                </h3>
-                <p className="mt-1 text-[14px] text-sage-200">{p.tagline}</p>
-              </div>
+        {/* Projects */}
+        <Section id="projects" title="Projects" intro="Things I’ve built outside the day job. Each one is live: open it and click around.">
+          <div className="space-y-8">
+            {projects.map((p, i) => (
+              <ProjectCard key={p.slug} p={p} index={i} />
+            ))}
+            <div className="rounded-[16px] border border-dashed border-moss-300 px-6 py-6 text-[14px] text-moss-600">
+              More on the way. Follow along on{' '}
+              <a href={profile.links.github} target="_blank" rel="noreferrer" className="font-medium text-moss-800 underline hover:text-moss-900">
+                GitHub
+              </a>
+              .
             </div>
-            <div className="px-6 py-6">
-              <p className="text-[16px] leading-relaxed text-moss-800">{p.summary}</p>
-              <ul className="mt-5 space-y-2.5">
-                {p.highlights.map((h) => (
-                  <li key={h} className="flex gap-3 text-[15px] leading-relaxed text-moss-800">
-                    <span className="mt-2 size-2 shrink-0 rounded-full bg-moss-600" aria-hidden="true" />
-                    {h}
-                  </li>
-                ))}
-              </ul>
-              <ul className="mt-5 flex flex-wrap gap-2" aria-label="Built with">
-                {p.stack.map((s) => (
-                  <li key={s} className="rounded-full bg-sage-100 px-2.5 py-0.5 text-[12px] font-medium text-moss-800">
-                    {s}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a href={p.liveUrl} target="_blank" rel="noreferrer" className={buttonPrimary}>
-                  Open the live demo
-                </a>
-                <a href={p.codeUrl} target="_blank" rel="noreferrer" className={buttonSecondary}>
-                  View the code on GitHub
-                </a>
-              </div>
-              <p className="mt-4 text-[13px] text-moss-500">No sign-up needed: switch roles with “View as” at the top of the app. {p.note}</p>
-            </div>
-          </article>
+          </div>
         </Section>
 
         {/* Experience */}
@@ -204,7 +259,7 @@ export default function App() {
         {/* Contact */}
         <Section id="contact" title="Contact">
           <div className="rounded-[14px] bg-moss-800 px-6 py-8 text-white">
-            <p className="text-[22px] font-semibold tracking-tight">Let’s talk finance, systems and planning.</p>
+            <p className="text-[22px] font-semibold tracking-tight">Want to talk about a project, or one you’d like built?</p>
             <p className="mt-2 max-w-xl text-[15px] text-sage-200">The best way to reach me is a message on LinkedIn.</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <a

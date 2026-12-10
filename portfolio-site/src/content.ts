@@ -1,24 +1,67 @@
 /**
  * EVERYTHING THE SITE SAYS LIVES HERE.
  * Edit this file to update your projects, experience, skills or links; the page
- * rebuilds itself from it. Content comes from your LinkedIn profile export.
+ * rebuilds itself from it.
  */
+
+/**
+ * WHICH PROJECTS ARE SHOWN ON THE SITE.
+ * true = shown, false = hidden. Change the word, save, and the site updates.
+ * (Hidden projects stay in the list below, ready to switch back on.)
+ */
+export const showOnSite: Record<string, boolean> = {
+  'ai-cost-model': true,
+  greenlight: false, // Paused: active work in my current role.
+};
 
 export const profile = {
   name: 'Marc Fuentes',
-  headline: 'FP&A and Systems Analyst · CFA Candidate',
+  headline: 'Financial Planning & Analysis · CFA Program Candidate',
   location: 'Greater Vancouver, BC',
-  // A draft intro in my words, based on your current role. Rewrite it in your own voice.
+  // A draft intro in my words. Rewrite it in your own voice.
   intro:
-    'I build finance tools you can click through: planning apps, cost models and Excel workbooks that stay live. By day I’m the FP&A and Systems Analyst at Novarc Technologies, turning operating plans into numbers leaders can act on.',
+    'Finance professional focused on FP&A, financial modelling and the systems behind them. I build models that turn operating plans into decisions leaders can act on, from forecasts and unit economics to compensation design and post-acquisition integration.',
+  current: 'FP&A and Systems Analyst, Novarc Technologies',
   links: {
     linkedin: 'https://www.linkedin.com/in/marc-christian-fuentes',
     github: 'https://github.com/marc-christian-fuentes',
   },
 };
 
+/** The short facts beside your name at the top of the page. */
+export const credentials = [
+  { value: '5+ years', label: 'in FP&A and financial analysis' },
+  { value: 'CFA', label: 'Program candidate' },
+  { value: 'BCom', label: 'Finance, University of Saskatchewan' },
+];
+
+/** What you do, in the “Expertise” section. */
+export const expertise = [
+  {
+    title: 'Planning and forecasting',
+    text: 'Budgets, rolling forecasts and variance analysis that tie operating plans to the P&L.',
+  },
+  {
+    title: 'Financial modelling',
+    text: 'Driver-based models, unit economics and scenario analysis, delivered as live, auditable Excel.',
+  },
+  {
+    title: 'Sales and compensation analytics',
+    text: 'Commission plan design, sales efficiency and customer-segment profitability.',
+  },
+  {
+    title: 'M&A integration',
+    text: 'Bringing acquired businesses’ planning and reporting into one consistent process.',
+  },
+  {
+    title: 'Finance systems',
+    text: 'Automating reporting and connecting planning data across tools, with Python and Google Cloud.',
+  },
+];
+
 /**
- * YOUR PROJECTS. The page shows them in this order.
+ * YOUR PROJECTS. The page shows them in this order (first one is featured).
+ * Turn each on or off in `showOnSite` at the top of this file.
  * To add one, copy a block below, change the words and links, and drop a
  * screenshot into public/projects/ (any size works; 16:10 looks best).
  * Leave liveUrl or codeUrl out if a project doesn't have one.
@@ -41,6 +84,27 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    slug: 'ai-cost-model',
+    name: 'AI Implementation Cost Model',
+    tagline: 'What will AI actually cost your team?',
+    year: '2026',
+    summary:
+      'An interactive model that prices out what it would cost a team to use AI every day, comparing 17 models from Anthropic, OpenAI, Google, xAI and DeepSeek, and weighing that cost against the time it saves.',
+    highlights: [
+      'Describe the team (role, headcount, region, working hours, prompt efficiency and work intensity) and see the monthly bill for every model side by side.',
+      'Goes past list prices: prompt caching, batch and off-peak discounts, long-context surcharges, local currency and tax, plus total cost of ownership against the value of time saved.',
+      'Downloads a live Excel workbook: a dashboard with five native charts, editable inputs and a sensitivity sheet, where every figure is a formula that mirrors the on-screen calculation.',
+      'Shareable links to any scenario. Runs entirely in the browser with no server.',
+    ],
+    stack: ['JavaScript', 'Chart.js', 'JSZip', 'Excel (.xlsx)', 'Vercel'],
+    image: '/projects/ai-cost-model.jpg',
+    imageAlt: 'AI Implementation Cost Model: team inputs on the left and a bar chart of monthly AI cost by model.',
+    liveUrl: 'https://ai-cost-model-nine.vercel.app',
+    liveLabel: 'Try the model',
+    codeUrl: 'https://github.com/marc-christian-fuentes/ai-cost-model',
+    note: 'Prices as of December 2026. Always confirm current rates with each provider.',
+  },
+  {
     slug: 'greenlight',
     name: 'greenlight.',
     tagline: 'R&D investment planning',
@@ -61,27 +125,6 @@ export const projects: Project[] = [
     liveLabel: 'Open the live demo',
     codeUrl: 'https://github.com/marc-christian-fuentes/rd-portfolio-planner',
     note: 'No sign-up needed: switch roles with “View as” at the top of the app. All companies, people and numbers are fictional.',
-  },
-  {
-    slug: 'ai-cost-model',
-    name: 'AI Implementation Cost Model',
-    tagline: 'What will AI actually cost your team?',
-    year: '2026',
-    summary:
-      'An interactive model that prices out what it would cost a team to use AI every day, comparing 17 models from Anthropic, OpenAI, Google, xAI and DeepSeek, and weighing that cost against the time it saves.',
-    highlights: [
-      'Describe the team (role, headcount, region, working hours, prompt efficiency and work intensity) and see the monthly bill for every model side by side.',
-      'Goes past list prices: prompt caching, batch and off-peak discounts, long-context surcharges, local currency and tax, plus total cost of ownership against the value of time saved.',
-      'Downloads a live Excel workbook: a dashboard with five native charts, editable inputs and a sensitivity sheet, where every figure is a formula that mirrors the on-screen calculation.',
-      'Shareable links to any scenario. Runs entirely in the browser with no server.',
-    ],
-    stack: ['JavaScript', 'Chart.js', 'JSZip', 'Excel (.xlsx)', 'Vercel'],
-    image: '/projects/ai-cost-model.jpg',
-    imageAlt: 'AI Implementation Cost Model: team inputs on the left and a bar chart of monthly AI cost by model.',
-    liveUrl: 'https://ai-cost-model-nine.vercel.app',
-    liveLabel: 'Try the model',
-    codeUrl: 'https://github.com/marc-christian-fuentes/ai-cost-model',
-    note: 'Prices as of December 2026. Always confirm current rates with each provider.',
   },
 ];
 
@@ -128,7 +171,7 @@ export const experience: Job[] = [
   },
 ];
 
-export const skills = ['Python', 'Google Cloud Platform (GCP)', 'Google Workspace'];
+export const skills = ['Financial modelling', 'Microsoft Excel', 'Python', 'Google Cloud Platform (GCP)', 'Google Workspace'];
 
 export const certifications = ['CFA Program candidate', 'Bloomberg Market Concepts'];
 
@@ -139,3 +182,6 @@ export const education = [
     dates: '2017 – 2021',
   },
 ];
+
+/** The projects that are switched on, in order. */
+export const visibleProjects = projects.filter((p) => showOnSite[p.slug] === true);

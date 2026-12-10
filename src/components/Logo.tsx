@@ -7,7 +7,7 @@ export function Logo({ size = 26 }: { size?: number }) {
   return (
     <svg width={(size * 14) / 26} height={size} viewBox="0 0 14 26" aria-hidden="true" focusable="false">
       {/* housing */}
-      <rect x="0.5" y="0.5" width="13" height="25" rx="4" fill="#141a0e" stroke="#4f6a2c" />
+      <rect x="0.5" y="0.5" width="13" height="25" rx="4" fill="#06172e" stroke="#c4a46b" />
       {/* red and amber, switched off */}
       <circle cx="7" cy="6" r="2.6" fill="#5b2a22" />
       <circle cx="7" cy="13" r="2.6" fill="#5c4a1a" />

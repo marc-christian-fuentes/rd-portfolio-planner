@@ -44,7 +44,7 @@ export function PnlTable({ pnl, title, aside }: { pnl: Pnl; title: string; aside
   if (pnl.years.length === 0) {
     return (
       <Panel title={title}>
-        <p className="px-4 py-5 text-[13px] text-moss-500">None of these projects has an ROI model yet.</p>
+        <p className="px-4 py-5 text-[13px] text-navy-500">None of these projects has an ROI model yet.</p>
       </Panel>
     );
   }
@@ -59,7 +59,7 @@ export function PnlTable({ pnl, title, aside }: { pnl: Pnl; title: string; aside
   };
 
   return (
-    <Panel title={title} aside={aside ?? <span className="text-[12px] text-moss-500">$ thousands</span>}>
+    <Panel title={title} aside={aside ?? <span className="text-[12px] text-navy-500">$ thousands</span>}>
       <div className="overflow-x-auto">
         <table className={table}>
           <thead>
@@ -70,19 +70,19 @@ export function PnlTable({ pnl, title, aside }: { pnl: Pnl; title: string; aside
                   <YearLabel year={y.year} />
                 </th>
               ))}
-              <th className={`${th} ${right} border-l border-moss-200`}>Total</th>
+              <th className={`${th} ${right} border-l border-navy-200`}>Total</th>
             </tr>
           </thead>
           <tbody>
             {ROWS.filter((row) => !row.onlyIfUsed || pnl.years.some((y) => Math.abs(row.value(y)) >= 0.5)).map((row) => {
-              const rule = row.rule ? 'border-t-moss-300' : '';
+              const rule = row.rule ? 'border-t-navy-300' : '';
               const weight = row.strong ? 'font-semibold' : '';
-              const muted = row.pct ? 'text-moss-500' : '';
+              const muted = row.pct ? 'text-navy-500' : '';
               const total = row.total === 'sum' ? show(row, sum(row.value)) : row.total === 'margin' ? show(row, totalMargin) : '';
               return [
                 row.section && (
                   <tr key={`${row.label}-section`}>
-                    <td colSpan={pnl.years.length + 2} className="bg-moss-50 px-3 pt-3 pb-1 text-[11px] font-semibold text-moss-600">
+                    <td colSpan={pnl.years.length + 2} className="bg-navy-50 px-3 pt-3 pb-1 text-[11px] font-semibold text-navy-600">
                       {row.section}
                     </td>
                   </tr>
@@ -94,7 +94,7 @@ export function PnlTable({ pnl, title, aside }: { pnl: Pnl; title: string; aside
                       {show(row, row.value(y))}
                     </td>
                   ))}
-                  <td className={`${td} ${rule} ${weight} ${muted} num ${right} border-l border-moss-200`}>{total}</td>
+                  <td className={`${td} ${rule} ${weight} ${muted} num ${right} border-l border-navy-200`}>{total}</td>
                 </tr>,
               ];
             })}

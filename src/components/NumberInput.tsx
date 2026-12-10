@@ -2,6 +2,7 @@
  * A number box that updates the model on every keystroke (live), but lets
  * you type freely (e.g. clear the box, or type "1." on the way to "1.5").
  * Input text is blue, following the spreadsheet convention: blue = input, black = formula.
+ * Like the other models, editable boxes carry a thin gold edge on the left (see index.css).
  */
 import { useEffect, useRef, useState } from 'react';
 
@@ -52,7 +53,7 @@ export function NumberInput({
         if (max !== undefined) v = Math.min(max, v);
         onChange(v);
       }}
-      className={`num rounded-md border border-moss-200 bg-moss-50 px-1.5 py-0.5 text-right text-[13px] text-slateblue hover:border-moss-400 focus:border-moss-600 focus:bg-white focus:outline-none ${className}`}
+      className={`num rounded-md border border-navy-300 bg-white px-1.5 py-0.5 text-right text-[13px] text-slateblue hover:border-navy-400 focus:border-navy-800 focus:outline-none ${className}`}
     />
   );
 }

@@ -37,7 +37,7 @@ function CommentText({ text }: { text: string }) {
         typeof p === 'string' ? (
           <span key={i}>{p}</span>
         ) : (
-          <span key={i} className="font-semibold text-moss-700">
+          <span key={i} className="font-semibold text-navy-700">
             {p.mention}
           </span>
         ),
@@ -71,10 +71,10 @@ function CommentBox({ onSubmit, placeholder, autoFocus }: { onSubmit: (text: str
         onChange={(e) => setText(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="block w-full rounded-md border border-moss-300 bg-white px-2 py-1.5 text-[13px] text-moss-900 focus:border-moss-600 focus:outline-none"
+        className="block w-full rounded-md border border-navy-300 bg-white px-2 py-1.5 text-[13px] text-navy-900 focus:border-navy-600 focus:outline-none"
       />
       {suggestions.length > 0 && (
-        <ul className="absolute z-10 mt-1 w-64 overflow-hidden rounded-md border border-moss-200 bg-white text-[13px] shadow-md" role="listbox" aria-label="Mention someone">
+        <ul className="absolute z-10 mt-1 w-64 overflow-hidden rounded-md border border-navy-200 bg-white text-[13px] shadow-md" role="listbox" aria-label="Mention someone">
           {suggestions.map((p) => (
             <li key={p.id}>
               <button
@@ -83,23 +83,23 @@ function CommentBox({ onSubmit, placeholder, autoFocus }: { onSubmit: (text: str
                   e.preventDefault();
                   insert(p.name);
                 }}
-                className="block w-full px-3 py-1.5 text-left hover:bg-sage-100"
+                className="block w-full px-3 py-1.5 text-left hover:bg-mist-100"
               >
-                {p.name} <span className="text-[12px] text-moss-500">· {p.title}</span>
+                {p.name} <span className="text-[12px] text-navy-500">· {p.title}</span>
               </button>
             </li>
           ))}
         </ul>
       )}
       <div className="mt-1.5 flex items-center justify-between gap-2">
-        <span className="text-[11px] text-moss-500">Type @ to mention someone. They’ll see it in their Inbox.</span>
+        <span className="text-[11px] text-navy-500">Type @ to mention someone. They’ll see it in their Inbox.</span>
         <button
           disabled={!text.trim()}
           onClick={() => {
             onSubmit(text.trim());
             setText('');
           }}
-          className="rounded-md bg-moss-800 px-3 py-1 text-[12px] font-medium text-white hover:bg-moss-700 disabled:opacity-40"
+          className="rounded-md bg-gold px-3 py-1 text-[12px] font-medium text-white hover:bg-gold-dark disabled:opacity-40"
         >
           Post
         </button>
@@ -113,14 +113,14 @@ function OneComment({ c, onReply }: { c: Comment; onReply?: () => void }) {
   return (
     <div>
       <div className="flex flex-wrap items-baseline gap-x-2 text-[12px]">
-        <span className="font-semibold text-moss-900">{personName(data, c.authorId)}</span>
-        <span className="num text-moss-500">{c.at}</span>
+        <span className="font-semibold text-navy-900">{personName(data, c.authorId)}</span>
+        <span className="num text-navy-500">{c.at}</span>
       </div>
-      <p className="mt-0.5 text-[13px] text-moss-800">
+      <p className="mt-0.5 text-[13px] text-navy-800">
         <CommentText text={c.text} />
       </p>
       {onReply && (
-        <button onClick={onReply} className="mt-0.5 text-[12px] text-moss-500 hover:text-moss-900">
+        <button onClick={onReply} className="mt-0.5 text-[12px] text-navy-500 hover:text-navy-900">
           Reply
         </button>
       )}
@@ -136,17 +136,17 @@ export function CommentThread({ itemType, itemId, title = 'Comments' }: { itemTy
 
   return (
     <section aria-label={title}>
-      <h3 className="mb-2 text-[13px] font-semibold text-moss-900">
-        {title} <span className="num font-normal text-moss-500">· {here.length}</span>
+      <h3 className="mb-2 text-[13px] font-semibold text-navy-900">
+        {title} <span className="num font-normal text-navy-500">· {here.length}</span>
       </h3>
       <div className="space-y-3">
         {threads.map((t) => (
-          <div key={t.id} className="rounded-lg border border-moss-200 bg-white px-3 py-2.5">
+          <div key={t.id} className="rounded-lg border border-navy-200 bg-white px-3 py-2.5">
             <OneComment c={t} onReply={() => setReplyTo(replyTo === t.id ? null : t.id)} />
             {here
               .filter((r) => r.parentId === t.id)
               .map((r) => (
-                <div key={r.id} className="mt-2 ml-4 border-l-2 border-sage-200 pl-3">
+                <div key={r.id} className="mt-2 ml-4 border-l-2 border-mist-200 pl-3">
                   <OneComment c={r} />
                 </div>
               ))}
@@ -176,7 +176,7 @@ export function CommentToggle({ itemType, itemId }: { itemType: CommentItemType;
   const [open, setOpen] = useState(false);
   return (
     <div>
-      <button onClick={() => setOpen(!open)} aria-expanded={open} className="text-[12px] text-moss-600 hover:text-moss-900">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="text-[12px] text-navy-600 hover:text-navy-900">
         {open ? 'Hide comments' : `Comments (${count})`}
       </button>
       {open && (

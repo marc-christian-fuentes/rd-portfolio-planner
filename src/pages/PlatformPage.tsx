@@ -41,7 +41,7 @@ export default function PlatformPage() {
             <PmFilter />
           </PageHeader>
           <Panel>
-            <p className="px-4 py-5 text-[13px] text-moss-500">No platforms for this selection.</p>
+            <p className="px-4 py-5 text-[13px] text-navy-500">No platforms for this selection.</p>
           </Panel>
         </>
       );
@@ -71,11 +71,11 @@ export default function PlatformPage() {
         <HiresToggle />
       </PageHeader>
 
-      <div className="mb-5 rounded-[10px] border border-moss-200 bg-white">
+      <div className="mb-5 rounded-md border border-navy-200 bg-white">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
-          <h2 className="text-lg font-semibold text-moss-900">{platform.name}</h2>
+          <h2 className="text-lg font-semibold text-navy-900">{platform.name}</h2>
           <Tag tone={isPlatformLaunched(data, platform) ? 'solid' : 'neutral'}>{isPlatformLaunched(data, platform) ? 'Launched' : 'In progress'}</Tag>
-          <p className="w-full text-[13px] text-moss-500">
+          <p className="w-full text-[13px] text-navy-500">
             {platform.description} Hardware: {platform.hardwarePiece}. Software: {platform.softwarePiece}.
           </p>
         </div>
@@ -95,8 +95,8 @@ export default function PlatformPage() {
         </div>
 
         <aside aria-label={`${platform.name} projects`}>
-          <h3 className="mb-2 text-[13px] font-semibold text-moss-900">
-            Projects <span className="num font-normal text-moss-500">· {own.length}</span>
+          <h3 className="mb-2 text-[13px] font-semibold text-navy-900">
+            Projects <span className="num font-normal text-navy-500">· {own.length}</span>
           </h3>
           <ul className="space-y-2">
             {own.map((p) => {
@@ -105,14 +105,14 @@ export default function PlatformPage() {
                 <li key={p.id}>
                   <Link
                     to={`/project/${p.id}?phase=${encodeURIComponent(p.phase)}`}
-                    className="block rounded-lg border border-moss-200 bg-white px-3 py-2.5 hover:border-moss-500"
+                    className="block rounded-lg border border-navy-200 bg-white px-3 py-2.5 hover:border-navy-500"
                   >
-                    <div className="text-[13px] font-semibold text-moss-900">{p.name}</div>
-                    <div className="mt-1 flex items-center justify-between gap-2 text-[12px] text-moss-600">
+                    <div className="text-[13px] font-semibold text-navy-900">{p.name}</div>
+                    <div className="mt-1 flex items-center justify-between gap-2 text-[12px] text-navy-600">
                       <PhaseMarker phase={p.phase} />
                       <span className="num">{npv != null ? `NPV ${formatK(npv)}` : 'No ROI yet'}</span>
                     </div>
-                    <div className="mt-0.5 text-[12px] text-moss-500">
+                    <div className="mt-0.5 text-[12px] text-navy-500">
                       {p.type === 'revenue' ? 'Revenue' : 'Cost-only'} · {personName(data, p.ownerId)}
                     </div>
                   </Link>

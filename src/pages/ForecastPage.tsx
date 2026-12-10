@@ -58,7 +58,7 @@ export default function ForecastPage() {
         <PnlTable pnl={pnl} title="P&L forecast" />
 
         {pnl.byProject.length > 0 && (
-          <Panel title="Cash flow by project" aside={<span className="text-[12px] text-moss-500">Net cash flow · $ thousands</span>}>
+          <Panel title="Cash flow by project" aside={<span className="text-[12px] text-navy-500">Net cash flow · $ thousands</span>}>
             <div className="overflow-x-auto">
               <table className={table}>
                 <thead>
@@ -69,7 +69,7 @@ export default function ForecastPage() {
                         <YearLabel year={y.year} />
                       </th>
                     ))}
-                    <th className={`${th} ${right} border-l border-moss-200`}>Total</th>
+                    <th className={`${th} ${right} border-l border-navy-200`}>Total</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -78,35 +78,35 @@ export default function ForecastPage() {
                     if (rows.length === 0) return null;
                     return [
                       <tr key={pl.id}>
-                        <td colSpan={pnl.years.length + 2} className="bg-moss-50 px-3 pt-3 pb-1 text-[11px] font-semibold text-moss-600">
+                        <td colSpan={pnl.years.length + 2} className="bg-navy-50 px-3 pt-3 pb-1 text-[11px] font-semibold text-navy-600">
                           {pl.name}
                         </td>
                       </tr>,
                       ...rows.map((r) => (
-                        <tr key={r.project.id} className="hover:bg-moss-50">
+                        <tr key={r.project.id} className="hover:bg-navy-50">
                           <td className={`${td} whitespace-nowrap`}>
                             <Link to={`/project/${r.project.id}?phase=${encodeURIComponent(r.project.phase)}`} className="hover:underline">
                               {r.project.name}
                             </Link>
                           </td>
                           {r.cashFlow.map((v, i) => (
-                            <td key={i} className={`${td} num ${right} ${Math.abs(v) < 0.5 ? 'text-moss-300' : ''}`}>
+                            <td key={i} className={`${td} num ${right} ${Math.abs(v) < 0.5 ? 'text-navy-300' : ''}`}>
                               {Math.abs(v) < 0.5 ? '–' : formatAccounting(v)}
                             </td>
                           ))}
-                          <td className={`${td} num ${right} border-l border-moss-200`}>{formatAccounting(r.cashFlow.reduce((s, v) => s + v, 0))}</td>
+                          <td className={`${td} num ${right} border-l border-navy-200`}>{formatAccounting(r.cashFlow.reduce((s, v) => s + v, 0))}</td>
                         </tr>
                       )),
                     ];
                   })}
                   <tr>
-                    <td className={`${td} border-t-moss-300 font-semibold`}>Total</td>
+                    <td className={`${td} border-t-navy-300 font-semibold`}>Total</td>
                     {pnl.years.map((y) => (
-                      <td key={y.year} className={`${td} num ${right} border-t-moss-300 font-semibold`}>
+                      <td key={y.year} className={`${td} num ${right} border-t-navy-300 font-semibold`}>
                         {formatAccounting(y.operatingIncome)}
                       </td>
                     ))}
-                    <td className={`${td} num ${right} border-l border-moss-200 border-t-moss-300 font-semibold`}>
+                    <td className={`${td} num ${right} border-l border-navy-200 border-t-navy-300 font-semibold`}>
                       {formatAccounting(sum((y) => y.operatingIncome))}
                     </td>
                   </tr>
@@ -116,7 +116,7 @@ export default function ForecastPage() {
           </Panel>
         )}
 
-        <p className="text-[12px] text-moss-500">
+        <p className="text-[12px] text-navy-500">
           Built from each project’s ROI model. Projects without a model aren’t included yet. New hires show as their own cost line; approved hires always count, pending ones when the switch is on.
         </p>
       </div>

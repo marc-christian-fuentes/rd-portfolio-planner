@@ -61,7 +61,7 @@ export default function ResourcingPage() {
         subtitle="Assign your team to projects, close staffing gaps with proposed hires, and see what each project costs per year."
         aside={
           canCreateProject(role) && (
-            <Link to="/project/new" className="rounded-md border border-moss-300 bg-white px-3 py-1 text-[13px] text-moss-800 hover:bg-moss-50">
+            <Link to="/project/new" className="rounded-md border border-navy-300 bg-white px-3 py-1 text-[13px] text-navy-800 hover:bg-navy-50">
               + New project
             </Link>
           )
@@ -81,9 +81,9 @@ export default function ResourcingPage() {
       </PageHeader>
 
       {waitingOnMe.length > 0 && (
-        <section className="mb-5 rounded-[10px] border border-ochre/40 bg-white p-4">
-          <h2 className="mb-2 text-[14px] font-semibold text-moss-900">
-            Waiting on you <span className="num font-normal text-moss-500">· {waitingOnMe.length}</span>
+        <section className="mb-5 rounded-md border border-ochre/40 bg-white p-4">
+          <h2 className="mb-2 text-[14px] font-semibold text-navy-900">
+            Waiting on you <span className="num font-normal text-navy-500">· {waitingOnMe.length}</span>
           </h2>
           <div className="grid gap-2 md:grid-cols-2">
             {waitingOnMe.map((h) => (
@@ -104,9 +104,9 @@ export default function ResourcingPage() {
 
       {role === 'Project Manager' && <AddTeamMember />}
 
-      <Panel title="Team allocation" aside={<span className="text-[12px] text-moss-500">% of each person’s year, per project</span>}>
+      <Panel title="Team allocation" aside={<span className="text-[12px] text-navy-500">% of each person’s year, per project</span>}>
         {projects.length === 0 ? (
-          <p className="px-4 py-5 text-[13px] text-moss-500">No active projects for this project manager.</p>
+          <p className="px-4 py-5 text-[13px] text-navy-500">No active projects for this project manager.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className={table}>
@@ -118,13 +118,13 @@ export default function ResourcingPage() {
                     <th key={p.id} className={`${th.replace('whitespace-nowrap', '')} ${right} w-[120px] leading-tight`} title={p.name}>
                       <button
                         onClick={() => setProjectParam(p.id)}
-                        className={`text-right hover:text-moss-900 ${p.id === selected?.id ? 'font-semibold text-moss-900' : ''}`}
+                        className={`text-right hover:text-navy-900 ${p.id === selected?.id ? 'font-semibold text-navy-900' : ''}`}
                       >
                         {p.name}
                       </button>
                     </th>
                   ))}
-                  <th className={`${th} ${right} border-l border-moss-200`}>Total</th>
+                  <th className={`${th} ${right} border-l border-navy-200`}>Total</th>
                   <th className={`${th} ${right}`}>Free</th>
                 </tr>
               </thead>
@@ -134,10 +134,10 @@ export default function ResourcingPage() {
                   const over = load > 100;
                   const free = (person.capacityHoursPerYear * Math.max(0, 100 - load)) / 100;
                   return (
-                    <tr key={person.id} className="hover:bg-moss-50">
+                    <tr key={person.id} className="hover:bg-navy-50">
                       <td className={td}>
                         <div className="font-medium">{person.name}</div>
-                        <div className="text-[12px] text-moss-500">
+                        <div className="text-[12px] text-navy-500">
                           {data.departments.find((d) => d.id === person.departmentId)?.name}
                         </div>
                       </td>
@@ -145,7 +145,7 @@ export default function ResourcingPage() {
                       {projects.map((p) => {
                         const pct = allocations.find((a) => a.personId === person.id && a.projectId === p.id)?.percent ?? 0;
                         return (
-                          <td key={p.id} className={`${td} num ${right} ${p.id === selected?.id ? 'bg-moss-50' : ''}`}>
+                          <td key={p.id} className={`${td} num ${right} ${p.id === selected?.id ? 'bg-navy-50' : ''}`}>
                             {canEdit ? (
                               <span className="inline-flex items-center gap-1">
                                 <NumberInput
@@ -156,37 +156,37 @@ export default function ResourcingPage() {
                                   className="w-12"
                                   onChange={(v) => setAllocation(person.id, p.id, v)}
                                 />
-                                <span className="text-moss-500">%</span>
+                                <span className="text-navy-500">%</span>
                               </span>
                             ) : pct ? (
                               `${pct}%`
                             ) : (
-                              <span className="text-moss-300">–</span>
+                              <span className="text-navy-300">–</span>
                             )}
                           </td>
                         );
                       })}
-                      <td className={`${td} num ${right} border-l border-moss-200 font-semibold ${over ? 'text-rust' : ''}`}>
+                      <td className={`${td} num ${right} border-l border-navy-200 font-semibold ${over ? 'text-rust' : ''}`}>
                         {load}%{over && <div className="text-[11px] font-normal">over-allocated</div>}
                       </td>
-                      <td className={`${td} num ${right} ${free > 0 ? 'text-moss-700' : 'text-moss-400'}`}>{hrs(free)}</td>
+                      <td className={`${td} num ${right} ${free > 0 ? 'text-navy-700' : 'text-navy-400'}`}>{hrs(free)}</td>
                     </tr>
                   );
                 })}
                 <tr>
-                  <td className={`${td} border-t-moss-300 font-semibold`} colSpan={2}>
+                  <td className={`${td} border-t-navy-300 font-semibold`} colSpan={2}>
                     Allocated / needed per year
                   </td>
                   {projects.map((p) => {
                     const have = allocatedHoursPerYear(p.id, allocations, data.people);
                     const need = hoursNeededPerYear(p);
                     return (
-                      <td key={p.id} className={`${td} border-t-moss-300 num ${right} text-[12px] ${have < need ? 'text-rust' : 'text-moss-700'}`}>
+                      <td key={p.id} className={`${td} border-t-navy-300 num ${right} text-[12px] ${have < need ? 'text-rust' : 'text-navy-700'}`}>
                         {Math.round(have).toLocaleString('en-US')} / {need.toLocaleString('en-US')}
                       </td>
                     );
                   })}
-                  <td className={`${td} border-t-moss-300 border-l border-moss-200`} colSpan={2} />
+                  <td className={`${td} border-t-navy-300 border-l border-navy-200`} colSpan={2} />
                 </tr>
               </tbody>
             </table>
@@ -209,16 +209,16 @@ function AddTeamMember() {
   const [departmentId, setDepartmentId] = useState(rdDepartments[0]?.id ?? '');
   const [hours, setHours] = useState(rdDepartments[0]?.capacityHoursPerYear ?? 1600);
   const [done, setDone] = useState('');
-  const control = 'rounded-md border border-moss-300 bg-white px-2 py-1 text-[13px]';
+  const control = 'rounded-md border border-navy-300 bg-white px-2 py-1 text-[13px]';
 
   if (!open) {
     return (
       <div className="mb-3 flex items-center gap-3">
-        <button onClick={() => setOpen(true)} className="text-[13px] font-medium text-moss-700 hover:text-moss-900">
+        <button onClick={() => setOpen(true)} className="text-[13px] font-medium text-navy-700 hover:text-navy-900">
           + Add team member
         </button>
         {done && (
-          <span className="text-[12px] text-moss-600" role="status">
+          <span className="text-[12px] text-navy-600" role="status">
             {done}
           </span>
         )}
@@ -226,18 +226,18 @@ function AddTeamMember() {
     );
   }
   return (
-    <div className="mb-4 rounded-[10px] border border-dashed border-moss-300 bg-white p-3">
-      <div className="mb-2 text-[13px] font-semibold text-moss-900">Add a team member</div>
+    <div className="mb-4 rounded-md border border-dashed border-navy-300 bg-white p-3">
+      <div className="mb-2 text-[13px] font-semibold text-navy-900">Add a team member</div>
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-[12px] text-moss-600">
+        <label className="flex flex-col gap-1 text-[12px] text-navy-600">
           Name
           <input className={`${control} w-44`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Sam Rivera" />
         </label>
-        <label className="flex flex-col gap-1 text-[12px] text-moss-600">
+        <label className="flex flex-col gap-1 text-[12px] text-navy-600">
           Title
           <input className={`${control} w-44`} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Firmware Engineer" />
         </label>
-        <label className="flex flex-col gap-1 text-[12px] text-moss-600">
+        <label className="flex flex-col gap-1 text-[12px] text-navy-600">
           Department
           <select
             className={control}
@@ -254,7 +254,7 @@ function AddTeamMember() {
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-[12px] text-moss-600">
+        <label className="flex flex-col gap-1 text-[12px] text-navy-600">
           Hours / yr
           <NumberInput ariaLabel="Capacity hours per year" value={hours} min={0} max={3000} className="w-20" onChange={setHours} />
         </label>
@@ -267,11 +267,11 @@ function AddTeamMember() {
             setTitle('');
             setOpen(false);
           }}
-          className="rounded-md bg-moss-800 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-moss-700 disabled:opacity-40"
+          className="rounded-md bg-gold px-3 py-1.5 text-[13px] font-medium text-white hover:bg-gold-dark disabled:opacity-40"
         >
           Add
         </button>
-        <button onClick={() => setOpen(false)} className="text-[12px] text-moss-600 underline hover:text-moss-900">
+        <button onClick={() => setOpen(false)} className="text-[12px] text-navy-600 underline hover:text-navy-900">
           Cancel
         </button>
       </div>
@@ -291,7 +291,7 @@ function ProjectDetail({ project }: { project: Project }) {
 
   return (
     <section className="mt-8">
-      <h2 className="mb-3 text-lg font-semibold text-moss-900">{project.name}</h2>
+      <h2 className="mb-3 text-lg font-semibold text-navy-900">{project.name}</h2>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel title="Staffing">
@@ -302,25 +302,25 @@ function ProjectDetail({ project }: { project: Project }) {
               <Figure label="Hires (proposed + approved)" value={hrs(hired)} />
               <Figure label="Remaining gap" value={hrs(gap)} tone={gap > 0 ? 'rust' : 'moss'} />
             </div>
-            <div className="flex h-3 overflow-hidden rounded-full bg-moss-100" aria-hidden="true">
-              <div className="bg-moss-600" style={{ width: pct(have) }} />
+            <div className="flex h-3 overflow-hidden rounded-full bg-navy-100" aria-hidden="true">
+              <div className="bg-navy-600" style={{ width: pct(have) }} />
               <div className="bg-ochre/70" style={{ width: pct(hired) }} />
             </div>
-            <p className="text-[12px] text-moss-500">
+            <p className="text-[12px] text-navy-500">
               Needed per year = planned hours ÷ project length. Gap = needed − allocated − hires.
             </p>
             {role === 'Project Manager' ? (
               <ProposeHireForm project={project} gap={gap} />
             ) : (
-              <p className="text-[12px] text-moss-500">Project managers propose hires from here.</p>
+              <p className="text-[12px] text-navy-500">Project managers propose hires from here.</p>
             )}
           </div>
         </Panel>
 
-        <Panel title="Proposed hires" aside={<span className="text-[12px] text-moss-500">Director → CTO → Finance</span>}>
+        <Panel title="Proposed hires" aside={<span className="text-[12px] text-navy-500">Director → CTO → Finance</span>}>
           <div className="space-y-2 px-4 py-3">
             {projectHires.length === 0 ? (
-              <p className="text-[13px] text-moss-500">No hires for this project.</p>
+              <p className="text-[13px] text-navy-500">No hires for this project.</p>
             ) : (
               projectHires.map((h) => <HireCard key={h.id} hire={h} />)
             )}
@@ -338,8 +338,8 @@ function ProjectDetail({ project }: { project: Project }) {
 function Figure({ label, value, tone }: { label: string; value: string; tone?: 'rust' | 'moss' }) {
   return (
     <div>
-      <div className="text-[12px] text-moss-500">{label}</div>
-      <div className={`num text-[16px] font-semibold ${tone === 'rust' ? 'text-rust' : 'text-moss-900'}`}>{value}</div>
+      <div className="text-[12px] text-navy-500">{label}</div>
+      <div className={`num text-[16px] font-semibold ${tone === 'rust' ? 'text-rust' : 'text-navy-900'}`}>{value}</div>
     </div>
   );
 }
@@ -357,12 +357,12 @@ function ProposeHireForm({ project, gap }: { project: Project; gap: number }) {
   const cost = hours * rateOf(data.departments, departmentId);
   const tooLate = startDate > project.endDate;
 
-  const field = 'flex flex-col gap-1 text-[12px] text-moss-600';
-  const control = 'rounded-md border border-moss-300 bg-white px-2 py-1 text-[13px] text-moss-900';
+  const field = 'flex flex-col gap-1 text-[12px] text-navy-600';
+  const control = 'rounded-md border border-navy-300 bg-white px-2 py-1 text-[13px] text-navy-900';
 
   return (
-    <div className="rounded-lg border border-dashed border-moss-300 p-3">
-      <div className="mb-2 text-[13px] font-semibold text-moss-900">Propose a hire</div>
+    <div className="rounded-lg border border-dashed border-navy-300 p-3">
+      <div className="mb-2 text-[13px] font-semibold text-navy-900">Propose a hire</div>
       <div className="flex flex-wrap items-end gap-3">
         <label className={field}>
           Department
@@ -388,17 +388,17 @@ function ProposeHireForm({ project, gap }: { project: Project; gap: number }) {
             proposeHire({ projectId: project.id, departmentId, startDate, hours });
             setSent(true);
           }}
-          className="rounded-md bg-moss-800 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-moss-700 disabled:opacity-40"
+          className="rounded-md bg-gold px-3 py-1.5 text-[13px] font-medium text-white hover:bg-gold-dark disabled:opacity-40"
         >
           Propose hire
         </button>
       </div>
-      <p className="mt-2 text-[12px] text-moss-500">
+      <p className="mt-2 text-[12px] text-navy-500">
         {tooLate
           ? 'That start date is after the project ends.'
           : `About ${formatMoney(cost)} a year. It goes to the Director, then the CTO, then Finance, and shows in this project’s ROI straight away as a proposed cost.`}
       </p>
-      {sent && <p className="mt-1 text-[12px] font-medium text-moss-700" role="status">Hire proposed. It now waits for the Director.</p>}
+      {sent && <p className="mt-1 text-[12px] font-medium text-navy-700" role="status">Hire proposed. It now waits for the Director.</p>}
     </div>
   );
 }
@@ -432,14 +432,14 @@ function CostsPanel({ project }: { project: Project }) {
 
   const section = (label: string, colSpan = 5) => (
     <tr>
-      <td colSpan={colSpan} className="bg-moss-50 px-3 pt-3 pb-1 text-[11px] font-semibold text-moss-600">
+      <td colSpan={colSpan} className="bg-navy-50 px-3 pt-3 pb-1 text-[11px] font-semibold text-navy-600">
         {label}
       </td>
     </tr>
   );
 
   return (
-    <Panel title="Costs per year" aside={<span className="text-[12px] text-moss-500">Run-rate in $ · labour from allocations above</span>}>
+    <Panel title="Costs per year" aside={<span className="text-[12px] text-navy-500">Run-rate in $ · labour from allocations above</span>}>
       <div className="overflow-x-auto">
         <table className={table}>
           <thead>
@@ -455,7 +455,7 @@ function CostsPanel({ project }: { project: Project }) {
             {section('Labour, by person')}
             {labour.length === 0 && (
               <tr>
-                <td colSpan={5} className={`${td} text-moss-500`}>
+                <td colSpan={5} className={`${td} text-navy-500`}>
                   Nobody is allocated yet.
                 </td>
               </tr>
@@ -467,7 +467,7 @@ function CostsPanel({ project }: { project: Project }) {
               return (
                 <tr key={a.id}>
                   <td className={td}>{person.name}</td>
-                  <td className={`${td} text-moss-500`}>
+                  <td className={`${td} text-navy-500`}>
                     {a.percent}% · {hrs(hours)}
                   </td>
                   <td className={`${td} num ${right}`}>{formatMoney(rate)}</td>
@@ -486,13 +486,13 @@ function CostsPanel({ project }: { project: Project }) {
                       aria-label="Cost item"
                       value={c.label}
                       onChange={(e) => updateCostLine(c.id, { label: e.target.value })}
-                      className="w-full rounded-md border border-moss-200 bg-moss-50 px-1.5 py-0.5 text-[13px] focus:border-moss-600 focus:bg-white focus:outline-none"
+                      className="w-full rounded-md border border-navy-200 bg-navy-50 px-1.5 py-0.5 text-[13px] focus:border-navy-600 focus:bg-white focus:outline-none"
                     />
                   ) : (
                     c.label
                   )}
                 </td>
-                <td className={`${td} text-moss-500`}>
+                <td className={`${td} text-navy-500`}>
                   {canEdit && (
                     <button onClick={() => removeCostLine(c.id)} className="text-[12px] hover:text-rust" aria-label={`Remove ${c.label}`}>
                       Remove
@@ -512,7 +512,7 @@ function CostsPanel({ project }: { project: Project }) {
                       aria-label={`${c.label} granularity`}
                       value={c.granularity}
                       onChange={(e) => updateCostLine(c.id, { granularity: e.target.value as Granularity })}
-                      className="rounded-md border border-moss-200 bg-white px-1.5 py-0.5 text-[13px]"
+                      className="rounded-md border border-navy-200 bg-white px-1.5 py-0.5 text-[13px]"
                     >
                       {GRANULARITIES.map((g) => (
                         <option key={g.value} value={g.value}>
@@ -530,7 +530,7 @@ function CostsPanel({ project }: { project: Project }) {
             {canEdit && (
               <tr>
                 <td colSpan={5} className={td}>
-                  <button onClick={() => addCostLine(project.id)} className="text-[12px] font-medium text-moss-600 hover:text-moss-900">
+                  <button onClick={() => addCostLine(project.id)} className="text-[12px] font-medium text-navy-600 hover:text-navy-900">
                     + Add cost line
                   </button>
                 </td>
@@ -544,11 +544,11 @@ function CostsPanel({ project }: { project: Project }) {
                 <tr key={h.id}>
                   <td className={td}>
                     {dept?.name} hire{' '}
-                    <span className={`ml-1 text-[11px] ${h.status === 'Approved' ? 'text-moss-600' : 'text-ochre'}`}>
+                    <span className={`ml-1 text-[11px] ${h.status === 'Approved' ? 'text-navy-600' : 'text-ochre'}`}>
                       {h.status === 'Approved' ? 'approved' : 'proposed'}
                     </span>
                   </td>
-                  <td className={`${td} text-moss-500`}>{hrs(h.hours)}</td>
+                  <td className={`${td} text-navy-500`}>{hrs(h.hours)}</td>
                   <td className={`${td} num ${right}`}>{formatMoney(dept?.ratePerHour ?? 0)}</td>
                   <td className={td}>per hour</td>
                   <td className={`${td} num ${right}`}>{formatMoney(hireAnnualCost(h, data.departments))}</td>
@@ -557,18 +557,18 @@ function CostsPanel({ project }: { project: Project }) {
             })}
 
             <tr>
-              <td colSpan={4} className={`${td} border-t-moss-300 font-semibold`}>
+              <td colSpan={4} className={`${td} border-t-navy-300 font-semibold`}>
                 Total per year
               </td>
-              <td className={`${td} border-t-moss-300 num ${right} font-semibold`}>{formatMoney(total)}</td>
+              <td className={`${td} border-t-navy-300 num ${right} font-semibold`}>{formatMoney(total)}</td>
             </tr>
           </tbody>
         </table>
       </div>
       {budgetK !== undefined && (
-        <p className="border-t border-moss-200 px-4 py-2.5 text-[12px] text-moss-600">
+        <p className="border-t border-navy-200 px-4 py-2.5 text-[12px] text-navy-600">
           ROI model R&amp;D budget for {yearLabel(year, assumptions.periodView)}: <span className="num font-medium">{formatMoney(budgetK * 1000)}</span>. This bottom-up run-rate is{' '}
-          <span className={`num font-medium ${total > budgetK * 1000 ? 'text-rust' : 'text-moss-800'}`}>
+          <span className={`num font-medium ${total > budgetK * 1000 ? 'text-rust' : 'text-navy-800'}`}>
             {formatMoney(Math.abs(total - budgetK * 1000))} {total > budgetK * 1000 ? 'over' : 'under'}
           </span>
           .

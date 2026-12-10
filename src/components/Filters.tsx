@@ -40,12 +40,12 @@ export function FilterSelect({
   options: { value: string; label: string }[];
 }) {
   return (
-    <label className="flex items-center gap-2 text-[13px] text-moss-600">
+    <label className="flex items-center gap-2 text-[13px] text-navy-600">
       {label}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-md border border-moss-300 bg-white px-2 py-1 text-[13px] text-moss-900 focus:border-moss-600 focus:outline-none"
+        className="rounded-md border border-navy-300 bg-white px-2 py-1 text-[13px] text-navy-900 focus:border-navy-600 focus:outline-none"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -66,12 +66,12 @@ export function HiresToggle() {
   const include = useApp((s) => s.includePendingHires);
   const setInclude = useApp((s) => s.setIncludePendingHires);
   return (
-    <label className="flex cursor-pointer items-center gap-2 text-[13px] text-moss-600">
+    <label className="flex cursor-pointer items-center gap-2 text-[13px] text-navy-600">
       <input
         type="checkbox"
         checked={include}
         onChange={(e) => setInclude(e.target.checked)}
-        className="size-4 accent-moss-700"
+        className="size-4 accent-navy-700"
       />
       Include pending hires
     </label>

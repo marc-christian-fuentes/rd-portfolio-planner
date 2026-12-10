@@ -49,7 +49,7 @@ export default function NewProjectPage() {
     return (
       <>
         <PageHeader title="New project" />
-        <p className="rounded-[10px] border border-dashed border-moss-300 bg-white px-4 py-5 text-[13px] text-moss-600">
+        <p className="rounded-md border border-dashed border-navy-300 bg-white px-4 py-5 text-[13px] text-navy-600">
           Product and project managers add projects. Switch to one of those roles with “View as” at the top.
         </p>
       </>
@@ -99,8 +99,8 @@ export default function NewProjectPage() {
     navigate(`/project/${id}`);
   };
 
-  const field = 'flex flex-col gap-1 text-[12px] text-moss-600';
-  const control = 'rounded-md border border-moss-300 bg-white px-2 py-1.5 text-[13px] text-moss-900 focus:border-moss-600 focus:outline-none';
+  const field = 'flex flex-col gap-1 text-[12px] text-navy-600';
+  const control = 'rounded-md border border-navy-300 bg-white px-2 py-1.5 text-[13px] text-navy-900 focus:border-navy-600 focus:outline-none';
   const err = (key: string) =>
     tried && errors[key] ? (
       <span className="text-[12px] text-rust" role="alert">
@@ -116,7 +116,7 @@ export default function NewProjectPage() {
           aria-pressed={value === o.value}
           onClick={() => set(o.value)}
           className={`border px-2.5 py-1 text-[12px] first:rounded-l-md not-last:border-r-0 last:rounded-r-md ${
-            value === o.value ? 'border-moss-800 bg-moss-800 text-white' : 'border-moss-300 bg-white text-moss-700 hover:bg-moss-50'
+            value === o.value ? 'border-navy-800 bg-navy-800 text-white' : 'border-navy-300 bg-white text-navy-700 hover:bg-navy-50'
           }`}
         >
           {o.label}
@@ -179,8 +179,8 @@ export default function NewProjectPage() {
                   <input className={control} inputMode="decimal" value={margin} onChange={(e) => setMargin(e.target.value)} />
                   {err('margin')}
                 </label>
-                <label className="flex items-center gap-2 text-[13px] text-moss-700 md:col-span-2">
-                  <input type="checkbox" className="size-4 accent-moss-700" checked={recurring}
+                <label className="flex items-center gap-2 text-[13px] text-navy-700 md:col-span-2">
+                  <input type="checkbox" className="size-4 accent-navy-700" checked={recurring}
                     onChange={(e) => {
                       setRecurring(e.target.checked);
                       // Start a new warranty or subscription at Finance's default yearly price.
@@ -205,7 +205,7 @@ export default function NewProjectPage() {
               End date
               <input type="date" className={control} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
               {err('endDate')}
-              {!errors.endDate && startDate && endDate && <span className="text-[12px] text-moss-500">{monthsBetween(startDate, endDate)} months</span>}
+              {!errors.endDate && startDate && endDate && <span className="text-[12px] text-navy-500">{monthsBetween(startDate, endDate)} months</span>}
             </label>
             <label className={field}>
               Planned hours (whole project)
@@ -215,7 +215,7 @@ export default function NewProjectPage() {
             <div className={field}>
               Starting phase
               {segmented<Phase>(phase, setPhase, [{ value: 'Scoping', label: 'Scoping' }, { value: 'Proposed', label: 'Proposed' }], 'Starting phase')}
-              <span className="text-[12px] text-moss-500">Later phases follow approval in quarterly planning.</span>
+              <span className="text-[12px] text-navy-500">Later phases follow approval in quarterly planning.</span>
             </div>
             <label className={field}>
               Product manager (owner)
@@ -244,7 +244,7 @@ export default function NewProjectPage() {
               <input className={control} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Prototype validated with five pilot customers" />
             </label>
             <label className={field}>
-              Business case file {phase === 'Scoping' && <span className="text-moss-400">(optional while scoping)</span>}
+              Business case file {phase === 'Scoping' && <span className="text-navy-400">(optional while scoping)</span>}
               <input className={control} value={businessCase} onChange={(e) => setBusinessCase(e.target.value)} placeholder="smart-leak-business-case.pdf" />
               {err('businessCase')}
             </label>
@@ -252,10 +252,10 @@ export default function NewProjectPage() {
         </Panel>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" className="rounded-md bg-moss-800 px-4 py-2 text-[13px] font-medium text-white hover:bg-moss-700">
+          <button type="submit" className="rounded-md bg-gold px-4 py-2 text-[13px] font-medium text-white hover:bg-gold-dark">
             Create project
           </button>
-          <Link to="/project" className="text-[13px] text-moss-600 underline hover:text-moss-900">
+          <Link to="/project" className="text-[13px] text-navy-600 underline hover:text-navy-900">
             Cancel
           </Link>
           {tried && !valid && (

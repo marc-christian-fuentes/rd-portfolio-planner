@@ -42,8 +42,8 @@ export default function RoiPage() {
         subtitle="Pick a project to see its cash flow model. Product managers build and edit models for their own projects; every figure updates as you type."
         aside={
           selected && (
-            <span className="text-[13px] text-moss-600">
-              <span className="font-semibold text-moss-900">{selected.name}</span>
+            <span className="text-[13px] text-navy-600">
+              <span className="font-semibold text-navy-900">{selected.name}</span>
               <span className="num">
                 {' '}
                 · {formatDate(selected.startDate)} – {formatDate(selected.endDate)} · NPV{' '}
@@ -55,7 +55,7 @@ export default function RoiPage() {
       >
         <HiresToggle />
         {canCreateProject(role) && (
-          <Link to="/project/new" className="rounded-md border border-moss-300 bg-white px-3 py-1 text-[13px] text-moss-800 hover:bg-moss-50">
+          <Link to="/project/new" className="rounded-md border border-navy-300 bg-white px-3 py-1 text-[13px] text-navy-800 hover:bg-navy-50">
             + New project
           </Link>
         )}
@@ -65,7 +65,7 @@ export default function RoiPage() {
         <PhaseTabs projects={projects} active={phase} onChange={(p) => navigate(withPhase('/project', p), { replace: true })} />
         <div role="tabpanel" aria-label={phase} className="overflow-x-auto">
           {inTab.length === 0 ? (
-            <p className="px-4 py-5 text-[13px] text-moss-500">No projects in {phase} for this role.</p>
+            <p className="px-4 py-5 text-[13px] text-navy-500">No projects in {phase} for this role.</p>
           ) : (
             <table className={table}>
               <thead>
@@ -85,15 +85,15 @@ export default function RoiPage() {
                     <tr
                       key={p.id}
                       onClick={() => navigate(withPhase(`/project/${p.id}`, phase))}
-                      className={`cursor-pointer ${isSelected ? 'bg-moss-100' : 'hover:bg-moss-50'}`}
+                      className={`cursor-pointer ${isSelected ? 'bg-navy-100' : 'hover:bg-navy-50'}`}
                     >
-                      <td className={`${td} ${isSelected ? 'shadow-[inset_3px_0_0_var(--color-moss-600)]' : ''}`}>
+                      <td className={`${td} ${isSelected ? 'shadow-[inset_3px_0_0_var(--color-navy-600)]' : ''}`}>
                         <span className={isSelected ? 'font-semibold' : 'font-medium'}>{p.name}</span>
                       </td>
                       <td className={td}>{platformName(p.platformId)}</td>
                       <td className={`${td} whitespace-nowrap`}>{personName(data, p.ownerId)}</td>
-                      <td className={`${td} num ${right}`}>{result ? formatK(result.npv) : <span className="text-moss-400">No model</span>}</td>
-                      <td className={`${td} num ${right}`}>{result?.roiPct != null ? `${result.roiPct.toFixed(0)}%` : <span className="text-moss-400">—</span>}</td>
+                      <td className={`${td} num ${right}`}>{result ? formatK(result.npv) : <span className="text-navy-400">No model</span>}</td>
+                      <td className={`${td} num ${right}`}>{result?.roiPct != null ? `${result.roiPct.toFixed(0)}%` : <span className="text-navy-400">—</span>}</td>
                     </tr>
                   );
                 })}
@@ -118,7 +118,7 @@ function ViewOnlyNote({ project }: { project: Project }) {
   const ownerIsPm = peopleForRole(data, 'Product Manager').some((p) => p.id === project.ownerId);
   const canSetPortfolio = accessFor(role, 'assumptions') === 'edit';
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-moss-200 bg-sage-50 px-4 py-2.5 text-[13px] text-moss-800">
+    <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-navy-200 bg-mist-50 px-4 py-2.5 text-[13px] text-navy-800">
       <span>
         View only. In this demo, only the project’s product manager{owner ? ` (${owner.name})` : ''} edits its ROI model.
         {canSetPortfolio ? ' You can change WACC and discounting for every project on the Assumptions page.' : ''}
@@ -129,7 +129,7 @@ function ViewOnlyNote({ project }: { project: Project }) {
             setRole('Product Manager');
             setActingAs(owner.id);
           }}
-          className="rounded-md bg-moss-800 px-3 py-1 text-[12px] font-medium text-white hover:bg-moss-700"
+          className="rounded-md bg-gold px-3 py-1 text-[12px] font-medium text-white hover:bg-gold-dark"
         >
           Edit as {owner.name.split(' ')[0]}
         </button>
@@ -147,11 +147,11 @@ function ProjectRoi({ project }: { project: Project }) {
   return (
     <section className="mt-6">
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h2 className="text-lg font-semibold text-moss-900">{project.name}</h2>
+        <h2 className="text-lg font-semibold text-navy-900">{project.name}</h2>
         <PhaseMarker phase={project.phase} />
         <Tag tone={canEdit ? 'solid' : 'neutral'}>{canEdit ? 'You can edit' : 'View only'}</Tag>
         {model && (
-          <span className="text-[12px] text-moss-500">
+          <span className="text-[12px] text-navy-500">
             Model by {personName(data, model.createdBy)} · updated <span className="num">{model.updatedAt}</span>
           </span>
         )}
@@ -162,17 +162,17 @@ function ProjectRoi({ project }: { project: Project }) {
       <Schedule project={project} />
 
       {!model ? (
-        <div className="rounded-[10px] border border-dashed border-moss-300 bg-white px-4 py-5 text-[13px] text-moss-700">
+        <div className="rounded-md border border-dashed border-navy-300 bg-white px-4 py-5 text-[13px] text-navy-700">
           <p className="mb-3">This project has no ROI model yet.</p>
           {canEdit ? (
             <button
               onClick={() => createRoiModel(project.id)}
-              className="rounded-md bg-moss-800 px-3 py-1.5 text-[13px] font-medium text-moss-50 hover:bg-moss-700"
+              className="rounded-md bg-gold px-3 py-1.5 text-[13px] font-medium text-white hover:bg-gold-dark"
             >
               Create ROI model
             </button>
           ) : (
-            <p className="text-moss-500">
+            <p className="text-navy-500">
               Only its product manager, {personName(data, project.ownerId)}, can create one. Switch to “Product Manager” and pick them to try it.
             </p>
           )}
@@ -202,11 +202,11 @@ function Schedule({ project }: { project: Project }) {
         : `${s.elapsedPct}% of schedule elapsed · ${s.monthsLeft} month${s.monthsLeft === 1 ? '' : 's'} left`;
 
   const item = 'min-w-0';
-  const label = 'text-[12px] text-moss-500';
-  const value = 'num mt-0.5 text-[15px] font-semibold text-moss-900';
+  const label = 'text-[12px] text-navy-500';
+  const value = 'num mt-0.5 text-[15px] font-semibold text-navy-900';
 
   return (
-    <div className="mb-5 grid grid-cols-2 gap-x-6 gap-y-3 rounded-[10px] border border-moss-200 bg-white px-4 py-3 md:grid-cols-[repeat(3,auto)_minmax(0,1fr)]">
+    <div className="mb-5 grid grid-cols-2 gap-x-6 gap-y-3 rounded-md border border-navy-200 bg-white px-4 py-3 md:grid-cols-[repeat(3,auto)_minmax(0,1fr)]">
       <div className={item}>
         <div className={label}>{startLabel}</div>
         <div className={value}>{formatDay(project.startDate)}</div>
@@ -222,16 +222,16 @@ function Schedule({ project }: { project: Project }) {
       <div className={`${item} col-span-2 md:col-span-1`}>
         <div className={label}>Progress</div>
         <div
-          className="mt-1.5 h-2 overflow-hidden rounded-full bg-moss-100"
+          className="mt-1.5 h-2 overflow-hidden rounded-full bg-navy-100"
           role="progressbar"
           aria-valuenow={s.elapsedPct}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label="Share of schedule elapsed"
         >
-          <div className={`h-full rounded-full ${s.overdue ? 'bg-rust' : 'bg-moss-600'}`} style={{ width: `${s.elapsedPct}%` }} />
+          <div className={`h-full rounded-full ${s.overdue ? 'bg-rust' : 'bg-navy-600'}`} style={{ width: `${s.elapsedPct}%` }} />
         </div>
-        <div className={`mt-1 text-[12px] ${s.overdue ? 'text-rust' : 'text-moss-600'}`}>{progressText}</div>
+        <div className={`mt-1 text-[12px] ${s.overdue ? 'text-rust' : 'text-navy-600'}`}>{progressText}</div>
       </div>
     </div>
   );
@@ -264,7 +264,7 @@ function ModelView({ project, model, canEdit }: { project: Project; model: RoiMo
 
 function Assumptions({ project, model, canEdit }: { project: Project; model: RoiModel; canEdit: boolean }) {
   const { updateRoiModel, setRoiHorizon } = useApp();
-  const field = 'flex items-center gap-2 text-[13px] text-moss-700';
+  const field = 'flex items-center gap-2 text-[13px] text-navy-700';
 
   return (
     <Panel title="Assumptions">
@@ -274,7 +274,7 @@ function Assumptions({ project, model, canEdit }: { project: Project; model: Roi
           {canEdit ? (
             <NumberInput ariaLabel="WACC percent" value={model.waccPct} min={0} max={50} className="w-16" onChange={(v) => updateRoiModel(project.id, { waccPct: v })} />
           ) : (
-            <span className="num font-medium text-moss-900">{model.waccPct}</span>
+            <span className="num font-medium text-navy-900">{model.waccPct}</span>
           )}
           %
         </label>
@@ -291,8 +291,8 @@ function Assumptions({ project, model, canEdit }: { project: Project; model: Roi
                   aria-pressed={on}
                   onClick={() => updateRoiModel(project.id, { convention: c })}
                   className={`border px-2.5 py-0.5 text-[12px] first:rounded-l-md first:border-r-0 last:rounded-r-md ${
-                    on ? 'border-moss-800 bg-moss-800 text-moss-50' : 'border-moss-300 bg-white text-moss-700'
-                  } ${canEdit && !on ? 'hover:bg-moss-50' : ''} disabled:cursor-default`}
+                    on ? 'border-navy-800 bg-navy-800 text-navy-50' : 'border-navy-300 bg-white text-navy-700'
+                  } ${canEdit && !on ? 'hover:bg-navy-50' : ''} disabled:cursor-default`}
                 >
                   {c === 'mid-year' ? 'Mid-year' : 'End of year'}
                 </button>
@@ -306,7 +306,7 @@ function Assumptions({ project, model, canEdit }: { project: Project; model: Roi
           {canEdit ? (
             <NumberInput ariaLabel="First year" value={model.startYear} min={2000} max={2100} className="w-16" onChange={(v) => updateRoiModel(project.id, { startYear: Math.round(v) })} />
           ) : (
-            <span className="num font-medium text-moss-900">{model.startYear}</span>
+            <span className="num font-medium text-navy-900">{model.startYear}</span>
           )}
         </label>
 
@@ -317,18 +317,18 @@ function Assumptions({ project, model, canEdit }: { project: Project; model: Roi
               aria-label="Remove a year"
               disabled={model.years.length <= MIN_YEARS}
               onClick={() => setRoiHorizon(project.id, model.years.length - 1)}
-              className="size-6 rounded-md border border-moss-300 bg-white leading-none hover:bg-moss-50 disabled:opacity-40"
+              className="size-6 rounded-md border border-navy-300 bg-white leading-none hover:bg-navy-50 disabled:opacity-40"
             >
               −
             </button>
           )}
-          <span className="num w-5 text-center font-medium text-moss-900">{model.years.length}</span>
+          <span className="num w-5 text-center font-medium text-navy-900">{model.years.length}</span>
           {canEdit && (
             <button
               aria-label="Add a year"
               disabled={model.years.length >= MAX_YEARS}
               onClick={() => setRoiHorizon(project.id, model.years.length + 1)}
-              className="size-6 rounded-md border border-moss-300 bg-white leading-none hover:bg-moss-50 disabled:opacity-40"
+              className="size-6 rounded-md border border-navy-300 bg-white leading-none hover:bg-navy-50 disabled:opacity-40"
             >
               +
             </button>
@@ -422,11 +422,11 @@ function CashFlowTable({ project, model, result, canEdit }: { project: Project; 
     <Panel
       title="Cash flow model"
       aside={
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-moss-500">
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-navy-500">
           {revenue && (
             <span
               className={`rounded-full px-2 py-px font-medium ${
-                unitCost !== null ? 'bg-moss-800 text-white' : 'border border-ochre/60 text-ochre'
+                unitCost !== null ? 'bg-navy-800 text-white' : 'border border-ochre/60 text-ochre'
               }`}
             >
               {unitCost !== null ? `COGS: itemised $${unitCost.toFixed(2)}/unit` : 'COGS: margin estimate'}
@@ -446,10 +446,10 @@ function CashFlowTable({ project, model, result, canEdit }: { project: Project; 
               {result.rows.map((r, i) => (
                 <th key={r.year} className={`${th} ${right}`}>
                   <YearLabel year={r.year} />
-                  <span className="ml-1 font-normal text-moss-500">Y{i + 1}</span>
+                  <span className="ml-1 font-normal text-navy-500">Y{i + 1}</span>
                 </th>
               ))}
-              <th className={`${th} ${right} border-l border-moss-200`}>Total</th>
+              <th className={`${th} ${right} border-l border-navy-200`}>Total</th>
             </tr>
           </thead>
           <tbody>
@@ -458,7 +458,7 @@ function CashFlowTable({ project, model, result, canEdit }: { project: Project; 
                 row.input ? (row.fromPlan ? effective : model).years[i][row.input] : (r[row.calc!] as number),
               );
               const total = values.reduce((s, v) => s + v, 0);
-              const rule = row.rule ? 'border-t border-t-moss-300' : '';
+              const rule = row.rule ? 'border-t border-t-navy-300' : '';
               return (
                 <tr key={row.label}>
                   <td className={`${td} ${rule} sticky left-0 bg-white whitespace-nowrap ${row.strong ? 'font-semibold' : ''}`}>{row.label}</td>
@@ -477,7 +477,7 @@ function CashFlowTable({ project, model, result, canEdit }: { project: Project; 
                       )}
                     </td>
                   ))}
-                  <td className={`${td} ${rule} num ${right} border-l border-moss-200 ${row.strong ? 'font-semibold' : ''}`}>
+                  <td className={`${td} ${rule} num ${right} border-l border-navy-200 ${row.strong ? 'font-semibold' : ''}`}>
                     {row.total ? fmt(shownAsOutflow(row) ? -total : total, row.format) : ''}
                   </td>
                 </tr>
@@ -486,18 +486,18 @@ function CashFlowTable({ project, model, result, canEdit }: { project: Project; 
           </tbody>
         </table>
       </div>
-      <div className="space-y-1 border-t border-moss-200 px-4 py-2.5 text-[12px] text-moss-600">
+      <div className="space-y-1 border-t border-navy-200 px-4 py-2.5 text-[12px] text-navy-600">
         <p>
-          <span className="font-medium text-moss-800">Discount factor</span> = 1 ÷ (1 + WACC)
+          <span className="font-medium text-navy-800">Discount factor</span> = 1 ÷ (1 + WACC)
           <sup>{model.convention === 'mid-year' ? 't − 0.5' : 't'}</sup>
           {model.convention === 'mid-year'
             ? '. Mid-year discounting treats each year’s cash as arriving evenly through the year, not all on the last day, so it is discounted half a year less.'
             : '. End-of-year discounting treats all of a year’s cash as arriving on its last day.'}
         </p>
         <p>
-          <span className="font-medium text-moss-800">NPV</span> = sum of present values ·{' '}
-          <span className="font-medium text-moss-800">Discounted ROI</span> = NPV ÷ present value of R&amp;D and operating costs ·{' '}
-          <span className="font-medium text-moss-800">IRR</span> = the rate at which NPV is zero, using the same timing.
+          <span className="font-medium text-navy-800">NPV</span> = sum of present values ·{' '}
+          <span className="font-medium text-navy-800">Discounted ROI</span> = NPV ÷ present value of R&amp;D and operating costs ·{' '}
+          <span className="font-medium text-navy-800">IRR</span> = the rate at which NPV is zero, using the same timing.
         </p>
       </div>
     </Panel>

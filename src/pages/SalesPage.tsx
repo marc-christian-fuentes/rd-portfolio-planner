@@ -91,10 +91,10 @@ export default function SalesPage() {
           const column = projects.filter((p) => p.phase === phase);
           return (
             <section key={phase} aria-label={`${phase}, ${column.length} projects`} className="min-w-0">
-              <h2 className="rounded-lg bg-moss-100 px-3 py-1.5 text-[13px] font-semibold text-moss-900">
-                {phase} <span className="num font-normal text-moss-500">· {column.length}</span>
+              <h2 className="rounded-lg bg-navy-100 px-3 py-1.5 text-[13px] font-semibold text-navy-900">
+                {phase} <span className="num font-normal text-navy-500">· {column.length}</span>
               </h2>
-              <p className="h-6 px-1 pt-1 text-[12px] text-moss-500">{TENTATIVE.includes(phase) ? 'Tentative' : ''}</p>
+              <p className="h-6 px-1 pt-1 text-[12px] text-navy-500">{TENTATIVE.includes(phase) ? 'Tentative' : ''}</p>
               <ul className="space-y-2">
                 {column.map((p) => {
                   const rev = planRevenue(p);
@@ -106,28 +106,28 @@ export default function SalesPage() {
                         onClick={() => setSelectedId(p.id)}
                         aria-pressed={isSelected}
                         className={`block w-full rounded-lg border bg-white px-3 py-2 text-left ${
-                          isSelected ? 'border-moss-700 shadow-[0_0_0_1px_var(--color-moss-700)]' : 'border-moss-200 hover:border-moss-500'
+                          isSelected ? 'border-navy-700 shadow-[0_0_0_1px_var(--color-navy-700)]' : 'border-navy-200 hover:border-navy-500'
                         }`}
                       >
-                        <div className="text-[13px] leading-snug font-semibold text-moss-900">{p.name}</div>
-                        <div className="text-[12px] text-moss-500">{platformName(p.platformId)}</div>
-                        <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-moss-600">{p.description}</p>
+                        <div className="text-[13px] leading-snug font-semibold text-navy-900">{p.name}</div>
+                        <div className="text-[12px] text-navy-500">{platformName(p.platformId)}</div>
+                        <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-navy-600">{p.description}</p>
                         <div className="mt-1.5 text-[12px]">
                           {p.type === 'cost-only' ? (
-                            <span className="text-moss-400">Cost-only · no revenue</span>
+                            <span className="text-navy-400">Cost-only · no revenue</span>
                           ) : total !== undefined ? (
-                            <span className="num font-medium text-moss-800">Plan {formatK(total)} revenue</span>
+                            <span className="num font-medium text-navy-800">Plan {formatK(total)} revenue</span>
                           ) : canPlanRevenue(p) ? (
                             <span className="text-ochre">No plan yet</span>
                           ) : (
-                            <span className="text-moss-400">Planning opens in development</span>
+                            <span className="text-navy-400">Planning opens in development</span>
                           )}
                         </div>
                       </button>
                     </li>
                   );
                 })}
-                {column.length === 0 && <li className="px-1 text-[12px] text-moss-400">None</li>}
+                {column.length === 0 && <li className="px-1 text-[12px] text-navy-400">None</li>}
               </ul>
             </section>
           );
@@ -138,7 +138,7 @@ export default function SalesPage() {
         {selected ? (
           <RevenuePlanner key={selected.id} project={selected} />
         ) : (
-          <p className="rounded-[10px] border border-dashed border-moss-300 bg-white px-4 py-5 text-[13px] text-moss-600">
+          <p className="rounded-md border border-dashed border-navy-300 bg-white px-4 py-5 text-[13px] text-navy-600">
             Pick a project above to see or plan its revenue.
           </p>
         )}
@@ -154,8 +154,8 @@ function RevenuePlanner({ project }: { project: Project }) {
 
   const header = (
     <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <h2 className="text-lg font-semibold text-moss-900">{project.name}</h2>
-      <span className="text-[13px] text-moss-500">{project.phase}</span>
+      <h2 className="text-lg font-semibold text-navy-900">{project.name}</h2>
+      <span className="text-[13px] text-navy-500">{project.phase}</span>
       {TENTATIVE.includes(project.phase) && <Tag>Tentative</Tag>}
       <Tag tone={canEdit ? 'solid' : 'neutral'}>{canEdit ? 'You can edit' : 'View only'}</Tag>
     </div>
@@ -163,7 +163,7 @@ function RevenuePlanner({ project }: { project: Project }) {
   const note = (text: string) => (
     <>
       {header}
-      <p className="rounded-[10px] border border-dashed border-moss-300 bg-white px-4 py-5 text-[13px] text-moss-600">{text}</p>
+      <p className="rounded-md border border-dashed border-navy-300 bg-white px-4 py-5 text-[13px] text-navy-600">{text}</p>
     </>
   );
 
@@ -177,14 +177,14 @@ function RevenuePlanner({ project }: { project: Project }) {
     return (
       <>
         {header}
-        <div className="rounded-[10px] border border-dashed border-moss-300 bg-white px-4 py-5 text-[13px] text-moss-700">
+        <div className="rounded-md border border-dashed border-navy-300 bg-white px-4 py-5 text-[13px] text-navy-700">
           <p className="mb-3">No revenue plan yet. Starting one copies the units from the project’s ROI model.</p>
           {canEdit ? (
-            <button onClick={() => createRevenuePlan(project.id)} className="rounded-md bg-moss-800 px-3 py-1.5 font-medium text-white hover:bg-moss-700">
+            <button onClick={() => createRevenuePlan(project.id)} className="rounded-md bg-gold px-3 py-1.5 font-medium text-white hover:bg-gold-dark">
               Start revenue plan
             </button>
           ) : (
-            <p className="text-moss-500">Switch to the Sales role to start one.</p>
+            <p className="text-navy-500">Switch to the Sales role to start one.</p>
           )}
         </div>
       </>
@@ -225,8 +225,8 @@ function Segmented<T extends string>({
             aria-pressed={on}
             onClick={() => onChange(o.value)}
             className={`border px-2.5 py-1 text-[12px] first:rounded-l-md not-last:border-r-0 last:rounded-r-md disabled:cursor-default ${
-              on ? 'border-moss-800 bg-moss-800 text-white' : 'border-moss-300 bg-white text-moss-700'
-            } ${!disabled && !on ? 'hover:bg-moss-50' : ''}`}
+              on ? 'border-navy-800 bg-navy-800 text-white' : 'border-navy-300 bg-white text-navy-700'
+            } ${!disabled && !on ? 'hover:bg-navy-50' : ''}`}
           >
             {o.label}
           </button>
@@ -255,7 +255,7 @@ function PlanEditor({ project, plan, canEdit }: { project: Project; plan: Revenu
   const cogsOf = (r: RevenueYear) => (unitCost !== null ? (r.billedUnits * unitCost) / 1000 : r.revenue * (1 - margin / 100));
   const showCosts = role !== 'Sales';
   const hardwareOptions = data.projects.filter((p) => p.type === 'revenue' && p.component === 'hardware' && !p.recurring && p.id !== project.id);
-  const field = 'flex items-center gap-2 text-[13px] text-moss-700';
+  const field = 'flex items-center gap-2 text-[13px] text-navy-700';
   const billedLabel = plan.recurringMode === 'none' ? 'Units sold' : 'Active subscribers (billed)';
 
   return (
@@ -275,7 +275,7 @@ function PlanEditor({ project, plan, canEdit }: { project: Project; plan: Revenu
       />
 
       <div className="space-y-4">
-        <Panel title="Plan settings" aside={<span className="text-[12px] text-moss-500">Feeds units and price into the project’s ROI model</span>}>
+        <Panel title="Plan settings" aside={<span className="text-[12px] text-navy-500">Feeds units and price into the project’s ROI model</span>}>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3">
             <label className={field}>
               Price per unit
@@ -288,11 +288,11 @@ function PlanEditor({ project, plan, canEdit }: { project: Project; plan: Revenu
                   onChange={(v) => updateRevenuePlan(project.id, { priceOverride: v === project.defaultPricePerUnit ? null : v })}
                 />
               ) : (
-                <span className="num font-medium text-moss-900">{formatMoney(price)}</span>
+                <span className="num font-medium text-navy-900">{formatMoney(price)}</span>
               )}
-              <span className="text-[12px] text-moss-500">default {formatMoney(project.defaultPricePerUnit ?? 0)}</span>
+              <span className="text-[12px] text-navy-500">default {formatMoney(project.defaultPricePerUnit ?? 0)}</span>
               {canEdit && plan.priceOverride != null && (
-                <button onClick={() => updateRevenuePlan(project.id, { priceOverride: null })} className="text-[12px] text-moss-600 underline hover:text-moss-900">
+                <button onClick={() => updateRevenuePlan(project.id, { priceOverride: null })} className="text-[12px] text-navy-600 underline hover:text-navy-900">
                   Use default
                 </button>
               )}
@@ -322,7 +322,7 @@ function PlanEditor({ project, plan, canEdit }: { project: Project; plan: Revenu
                 />
               </div>
             ) : (
-              <span className="text-[13px] text-moss-600">One-off unit sales</span>
+              <span className="text-[13px] text-navy-600">One-off unit sales</span>
             )}
 
             {!linked && (
@@ -344,14 +344,14 @@ function PlanEditor({ project, plan, canEdit }: { project: Project; plan: Revenu
           </div>
 
           {linked && (
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-moss-200 px-4 py-3">
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-navy-200 px-4 py-3">
               <label className={field}>
                 Hardware product
                 <select
                   disabled={!canEdit}
                   value={plan.linkedHardwareProjectId ?? ''}
                   onChange={(e) => updateRevenuePlan(project.id, { linkedHardwareProjectId: e.target.value })}
-                  className="rounded-md border border-moss-300 bg-white px-2 py-1 text-[13px] disabled:bg-moss-50"
+                  className="rounded-md border border-navy-300 bg-white px-2 py-1 text-[13px] disabled:bg-navy-50"
                 >
                   {hardwareOptions.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -365,7 +365,7 @@ function PlanEditor({ project, plan, canEdit }: { project: Project; plan: Revenu
                 {canEdit ? (
                   <NumberInput ariaLabel="Attach rate percent" value={plan.attachRatePct} min={0} max={100} className="w-14" onChange={(v) => updateRevenuePlan(project.id, { attachRatePct: v })} />
                 ) : (
-                  <span className="num font-medium text-moss-900">{plan.attachRatePct}</span>
+                  <span className="num font-medium text-navy-900">{plan.attachRatePct}</span>
                 )}
                 %
               </label>
@@ -374,11 +374,11 @@ function PlanEditor({ project, plan, canEdit }: { project: Project; plan: Revenu
                 {canEdit ? (
                   <NumberInput ariaLabel="Retention percent" value={plan.retentionPct} min={0} max={100} className="w-14" onChange={(v) => updateRevenuePlan(project.id, { retentionPct: v })} />
                 ) : (
-                  <span className="num font-medium text-moss-900">{plan.retentionPct}</span>
+                  <span className="num font-medium text-navy-900">{plan.retentionPct}</span>
                 )}
                 %
               </label>
-              <p className="w-full text-[12px] text-moss-500">
+              <p className="w-full text-[12px] text-navy-500">
                 Each year, new subscribers = hardware units sold × attach rate, and last year’s subscribers renew at the retention rate.
                 Revenue = active subscribers × price. Warranty works the same way: billed on the initial order (typically 70–75%), renewed yearly (typically 80%).
               </p>
@@ -397,7 +397,7 @@ function PlanEditor({ project, plan, canEdit }: { project: Project; plan: Revenu
                       key={y}
                       aria-pressed={y === entryYear}
                       onClick={() => setEntryYear(y)}
-                      className={`num rounded-full px-2 py-0.5 text-[12px] ${y === entryYear ? 'bg-moss-800 text-white' : 'text-moss-600 hover:bg-moss-100'}`}
+                      className={`num rounded-full px-2 py-0.5 text-[12px] ${y === entryYear ? 'bg-navy-800 text-white' : 'text-navy-600 hover:bg-navy-100'}`}
                     >
                       {yearLabel(y, assumptions.periodView)}
                     </button>
@@ -408,7 +408,7 @@ function PlanEditor({ project, plan, canEdit }: { project: Project; plan: Revenu
           >
             <div className="grid grid-cols-3 gap-3 px-4 py-3 sm:grid-cols-6">
               {(plan.granularity === 'annual' ? years.flatMap((y) => periodKeys(y, 'annual')) : periodKeys(entryYear, plan.granularity)).map((key) => (
-                <label key={key} className="flex flex-col gap-1 text-[12px] text-moss-500">
+                <label key={key} className="flex flex-col gap-1 text-[12px] text-navy-500">
                   <span className="num" title={plan.granularity === 'quarterly' ? quarterMonths(Number(key.slice(-1)), assumptions.fiscalStartMonth) : undefined}>
                     {plan.granularity === 'annual'
                       ? yearLabel(Number(key), assumptions.periodView)
@@ -419,18 +419,18 @@ function PlanEditor({ project, plan, canEdit }: { project: Project; plan: Revenu
                   {canEdit ? (
                     <NumberInput ariaLabel={`Units ${key}`} value={plan.unitsByPeriod[key] ?? 0} min={0} className="w-full" onChange={(v) => setPlanUnits(project.id, key, v)} />
                   ) : (
-                    <span className="num text-[13px] text-moss-900">{int(plan.unitsByPeriod[key] ?? 0)}</span>
+                    <span className="num text-[13px] text-navy-900">{int(plan.unitsByPeriod[key] ?? 0)}</span>
                   )}
                 </label>
               ))}
             </div>
             {plan.recurringMode === 'standalone' && plan.granularity !== 'annual' && (
-              <p className="px-4 pb-3 text-[12px] text-moss-500">Yearly revenue uses the average active subscribers across the year.</p>
+              <p className="px-4 pb-3 text-[12px] text-navy-500">Yearly revenue uses the average active subscribers across the year.</p>
             )}
           </Panel>
         )}
 
-        <Panel title="Revenue by year" aside={<span className="text-[12px] text-moss-500">$ thousands</span>}>
+        <Panel title="Revenue by year" aside={<span className="text-[12px] text-navy-500">$ thousands</span>}>
           <div className="overflow-x-auto">
             <table className={table}>
               <thead>
@@ -441,7 +441,7 @@ function PlanEditor({ project, plan, canEdit }: { project: Project; plan: Revenu
                       <YearLabel year={r.year} />
                     </th>
                   ))}
-                  <th className={`${th} ${right} border-l border-moss-200`}>Total</th>
+                  <th className={`${th} ${right} border-l border-navy-200`}>Total</th>
                 </tr>
               </thead>
               <tbody>
@@ -468,7 +468,7 @@ function PlanEditor({ project, plan, canEdit }: { project: Project; plan: Revenu
               </tbody>
             </table>
           </div>
-          <p className="border-t border-moss-200 px-4 py-2.5 text-[12px] text-moss-500">
+          <p className="border-t border-navy-200 px-4 py-2.5 text-[12px] text-navy-500">
             {showCosts
               ? unitCost !== null
                 ? `COGS uses Manufacturing’s itemised unit cost ($${unitCost.toFixed(2)}), so a lower price squeezes margin.`
@@ -496,7 +496,7 @@ function Row({ label, values, fmt, total, strong }: { label: string; values: num
           {fmt(v)}
         </td>
       ))}
-      <td className={`${td} num ${right} border-l border-moss-200 ${weight}`}>{total ? fmt(values.reduce((s, v) => s + v, 0)) : ''}</td>
+      <td className={`${td} num ${right} border-l border-navy-200 ${weight}`}>{total ? fmt(values.reduce((s, v) => s + v, 0)) : ''}</td>
     </tr>
   );
 }

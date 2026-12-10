@@ -18,7 +18,7 @@ import { NumberInput } from '../components/NumberInput';
 
 const usd = (v: number) => `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const CATEGORY_COLOR: Record<CostCategory, string> = {
-  Materials: 'bg-moss-600',
+  Materials: 'bg-navy-600',
   Labour: 'bg-ochre',
   'Overhead & logistics': 'bg-slateblue',
 };
@@ -48,7 +48,7 @@ export default function ManufacturingPage() {
         )}
       </PageHeader>
 
-      {product ? <Builder key={product.id} project={product} /> : <p className="text-[13px] text-moss-500">No hardware products to cost.</p>}
+      {product ? <Builder key={product.id} project={product} /> : <p className="text-[13px] text-navy-500">No hardware products to cost.</p>}
 
       <ProductsOverview products={products} onPick={setProductId} />
     </>
@@ -59,7 +59,7 @@ function MethodBadge({ itemised }: { itemised: boolean }) {
   return (
     <span
       className={`inline-block rounded-full px-2.5 py-0.5 text-[12px] font-medium ${
-        itemised ? 'bg-moss-800 text-white' : 'border border-ochre/60 text-ochre'
+        itemised ? 'bg-navy-800 text-white' : 'border border-ochre/60 text-ochre'
       }`}
     >
       {itemised ? 'COGS: itemised unit cost' : 'COGS: margin estimate'}
@@ -81,7 +81,7 @@ function Builder({ project }: { project: Project }) {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h2 className="text-lg font-semibold text-moss-900">{project.name}</h2>
+        <h2 className="text-lg font-semibold text-navy-900">{project.name}</h2>
         <MethodBadge itemised={itemised} />
         <Tag tone={canEdit ? 'solid' : 'neutral'}>{canEdit ? 'You can edit' : 'View only'}</Tag>
       </div>
@@ -98,43 +98,43 @@ function Builder({ project }: { project: Project }) {
         ]}
       />
 
-      <p className={`mb-4 rounded-[10px] border px-4 py-2.5 text-[13px] ${itemised ? 'border-sage-300 bg-sage-50 text-moss-800' : 'border-ochre/40 bg-white text-moss-700'}`}>
+      <p className={`mb-4 rounded-md border px-4 py-2.5 text-[13px] ${itemised ? 'border-mist-300 bg-mist-50 text-navy-800' : 'border-ochre/40 bg-white text-navy-700'}`}>
         {itemised
           ? `This breakdown is in use. Revenue and ROI now cost every unit at ${usd(unitCost)}, so the margin follows price (the ${estimateMargin}% estimate no longer applies).`
           : `The ${estimateMargin}% margin estimate is in use: COGS = revenue × ${100 - estimateMargin}%. Start a breakdown to switch to itemised costs.`}
       </p>
 
       {!itemised ? (
-        <div className="rounded-[10px] border border-dashed border-moss-300 bg-white px-4 py-5 text-[13px] text-moss-700">
+        <div className="rounded-md border border-dashed border-navy-300 bg-white px-4 py-5 text-[13px] text-navy-700">
           {canEdit ? (
             <>
               <p className="mb-3">Start from the current estimate ({usd(estimateCost)} a unit) as a single line, then break it into components.</p>
               <button
                 onClick={() => startUnitCost(project.id, estimateCost)}
-                className="rounded-md bg-moss-800 px-3 py-1.5 font-medium text-white hover:bg-moss-700"
+                className="rounded-md bg-gold px-3 py-1.5 font-medium text-white hover:bg-gold-dark"
               >
                 Start unit cost breakdown
               </button>
             </>
           ) : (
-            <p className="text-moss-500">Manufacturing hasn’t built a breakdown for this product yet. Switch to the Manufacturing role to start one.</p>
+            <p className="text-navy-500">Manufacturing hasn’t built a breakdown for this product yet. Switch to the Manufacturing role to start one.</p>
           )}
         </div>
       ) : (
         <div className="space-y-4">
-          <Panel title="Cost split" aside={<span className="num text-[12px] text-moss-500">{usd(unitCost)} per unit</span>}>
+          <Panel title="Cost split" aside={<span className="num text-[12px] text-navy-500">{usd(unitCost)} per unit</span>}>
             <div className="px-4 py-3">
-              <div className="flex h-3 overflow-hidden rounded-full bg-moss-100" aria-hidden="true">
+              <div className="flex h-3 overflow-hidden rounded-full bg-navy-100" aria-hidden="true">
                 {COST_CATEGORIES.map((c) => (
                   <div key={c} className={CATEGORY_COLOR[c]} style={{ width: `${unitCost > 0 ? (byCategory[c] / unitCost) * 100 : 0}%` }} />
                 ))}
               </div>
-              <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-moss-700">
+              <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-navy-700">
                 {COST_CATEGORIES.map((c) => (
                   <li key={c} className="flex items-center gap-1.5">
                     <span className={`size-2.5 rounded-full ${CATEGORY_COLOR[c]}`} aria-hidden="true" />
                     {c} <span className="num font-medium">{usd(byCategory[c])}</span>
-                    <span className="num text-moss-500">({unitCost > 0 ? Math.round((byCategory[c] / unitCost) * 100) : 0}%)</span>
+                    <span className="num text-navy-500">({unitCost > 0 ? Math.round((byCategory[c] / unitCost) * 100) : 0}%)</span>
                   </li>
                 ))}
               </ul>
@@ -143,7 +143,7 @@ function Builder({ project }: { project: Project }) {
 
           <Panel
             title="Bill of materials and conversion costs"
-            aside={<span className="text-[12px] text-moss-500">$ per finished unit · <span className="text-slateblue">blue = input</span></span>}
+            aside={<span className="text-[12px] text-navy-500">$ per finished unit · <span className="text-slateblue">blue = input</span></span>}
           >
             <div className="overflow-x-auto">
               <table className={table}>
@@ -160,14 +160,14 @@ function Builder({ project }: { project: Project }) {
                 </thead>
                 <tbody>
                   {items.map((i) => (
-                    <tr key={i.id} className="hover:bg-moss-50">
+                    <tr key={i.id} className="hover:bg-navy-50">
                       <td className={td}>
                         {canEdit ? (
                           <input
                             aria-label="Component"
                             value={i.component}
                             onChange={(e) => updateUnitCostItem(i.id, { component: e.target.value })}
-                            className="w-full rounded-md border border-moss-200 bg-moss-50 px-1.5 py-0.5 text-[13px] text-slateblue focus:border-moss-600 focus:bg-white focus:outline-none"
+                            className="w-full rounded-md border border-navy-200 bg-navy-50 px-1.5 py-0.5 text-[13px] text-slateblue focus:border-navy-600 focus:bg-white focus:outline-none"
                           />
                         ) : (
                           i.component
@@ -179,7 +179,7 @@ function Builder({ project }: { project: Project }) {
                             aria-label={`${i.component} type`}
                             value={i.category}
                             onChange={(e) => updateUnitCostItem(i.id, { category: e.target.value as CostCategory })}
-                            className="rounded-md border border-moss-200 bg-white px-1.5 py-0.5 text-[13px]"
+                            className="rounded-md border border-navy-200 bg-white px-1.5 py-0.5 text-[13px]"
                           >
                             {COST_CATEGORIES.map((c) => (
                               <option key={c}>{c}</option>
@@ -207,10 +207,10 @@ function Builder({ project }: { project: Project }) {
                         )}
                       </td>
                       <td className={`${td} num ${right}`}>{usd(lineCost(i))}</td>
-                      <td className={`${td} num ${right} text-moss-500`}>{unitCost > 0 ? `${Math.round((lineCost(i) / unitCost) * 100)}%` : '—'}</td>
+                      <td className={`${td} num ${right} text-navy-500`}>{unitCost > 0 ? `${Math.round((lineCost(i) / unitCost) * 100)}%` : '—'}</td>
                       {canEdit && (
                         <td className={`${td} ${right}`}>
-                          <button onClick={() => removeUnitCostItem(i.id)} className="text-[12px] text-moss-500 hover:text-rust" aria-label={`Remove ${i.component}`}>
+                          <button onClick={() => removeUnitCostItem(i.id)} className="text-[12px] text-navy-500 hover:text-rust" aria-label={`Remove ${i.component}`}>
                             Remove
                           </button>
                         </td>
@@ -218,25 +218,25 @@ function Builder({ project }: { project: Project }) {
                     </tr>
                   ))}
                   <tr>
-                    <td colSpan={4} className={`${td} border-t-moss-300 font-semibold`}>
+                    <td colSpan={4} className={`${td} border-t-navy-300 font-semibold`}>
                       Unit cost
                     </td>
-                    <td className={`${td} border-t-moss-300 num ${right} font-semibold`}>{usd(unitCost)}</td>
-                    <td className={`${td} border-t-moss-300`} colSpan={canEdit ? 2 : 1} />
+                    <td className={`${td} border-t-navy-300 num ${right} font-semibold`}>{usd(unitCost)}</td>
+                    <td className={`${td} border-t-navy-300`} colSpan={canEdit ? 2 : 1} />
                   </tr>
                 </tbody>
               </table>
             </div>
             {canEdit && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-moss-200 px-4 py-2.5">
-                <button onClick={() => addUnitCostItem(project.id)} className="text-[12px] font-medium text-moss-600 hover:text-moss-900">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-navy-200 px-4 py-2.5">
+                <button onClick={() => addUnitCostItem(project.id)} className="text-[12px] font-medium text-navy-600 hover:text-navy-900">
                   + Add component
                 </button>
                 <button
                   onClick={() => {
                     if (window.confirm('Remove this breakdown? Revenue and ROI go back to the margin estimate.')) clearUnitCost(project.id);
                   }}
-                  className="text-[12px] text-moss-500 underline hover:text-rust"
+                  className="text-[12px] text-navy-500 underline hover:text-rust"
                 >
                   Remove breakdown (back to margin estimate)
                 </button>
@@ -272,16 +272,16 @@ function ProductsOverview({ products, onPick }: { products: Project[]; onPick: (
                 const price = priceOf(revenuePlans[p.id], p);
                 const margin = uc !== null ? impliedMarginPct(price, uc) : (p.grossMarginPct ?? 0);
                 return (
-                  <tr key={p.id} className="hover:bg-moss-50">
+                  <tr key={p.id} className="hover:bg-navy-50">
                     <td className={td}>
-                      <button onClick={() => onPick(p.id)} className="font-medium text-moss-900 underline decoration-moss-300 underline-offset-2 hover:decoration-moss-700">
+                      <button onClick={() => onPick(p.id)} className="font-medium text-navy-900 underline decoration-navy-300 underline-offset-2 hover:decoration-navy-700">
                         {p.name}
                       </button>
                     </td>
                     <td className={td}>
                       <MethodBadge itemised={uc !== null} />
                     </td>
-                    <td className={`${td} num ${right}`}>{uc !== null ? usd(uc) : <span className="text-moss-400">{usd(price * (1 - (p.grossMarginPct ?? 0) / 100))} est.</span>}</td>
+                    <td className={`${td} num ${right}`}>{uc !== null ? usd(uc) : <span className="text-navy-400">{usd(price * (1 - (p.grossMarginPct ?? 0) / 100))} est.</span>}</td>
                     <td className={`${td} num ${right}`}>{formatMoney(price)}</td>
                     <td className={`${td} num ${right}`}>{margin.toFixed(1)}%</td>
                   </tr>

@@ -70,6 +70,9 @@ export const expertise = [
 export interface Project {
   slug: string;
   name: string;
+  /** Small label above the name, e.g. “Interactive model”. */
+  kind: string;
+  /** The one-line hook shown under the name. */
   tagline: string;
   year: string;
   summary: string;
@@ -87,6 +90,7 @@ export const projects: Project[] = [
   {
     slug: 'ai-cost-model',
     name: 'AI Implementation Cost Model',
+    kind: 'Interactive model',
     tagline: 'What will AI actually cost your team?',
     year: '2026',
     summary:
@@ -108,6 +112,7 @@ export const projects: Project[] = [
   {
     slug: 'greenlight',
     name: 'greenlight.',
+    kind: 'Planning app',
     tagline: 'R&D investment planning',
     year: '2026',
     summary:

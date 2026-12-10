@@ -20,7 +20,7 @@ export default function AssumptionsPage() {
   const canEdit = accessFor(role, 'assumptions') === 'edit';
   const a = assumptions;
   const sampleYear = new Date().getFullYear() + 1;
-  const field = 'flex items-center gap-2 text-[13px] text-moss-700';
+  const field = 'flex items-center gap-2 text-[13px] text-navy-700';
 
   const defaults: { key: 'defaultGrossMarginPct' | 'defaultWarrantyPrice' | 'defaultAttachRatePct' | 'defaultRetentionPct'; label: string; unit: string; note: string }[] = [
     { key: 'defaultGrossMarginPct', label: 'Gross margin', unit: '%', note: 'Used for new ROI models when a project has no margin of its own.' },
@@ -45,7 +45,7 @@ export default function AssumptionsPage() {
                 disabled={!canEdit}
                 value={a.fiscalStartMonth}
                 onChange={(e) => setAssumptions({ fiscalStartMonth: Number(e.target.value) })}
-                className="rounded-md border border-moss-300 bg-white px-2 py-1 text-[13px] disabled:bg-moss-50"
+                className="rounded-md border border-navy-300 bg-white px-2 py-1 text-[13px] disabled:bg-navy-50"
               >
                 {MONTHS.map((m, i) => (
                   <option key={m} value={i + 1}>
@@ -66,7 +66,7 @@ export default function AssumptionsPage() {
                       aria-pressed={on}
                       onClick={() => setAssumptions({ periodView: v })}
                       className={`border px-2.5 py-1 text-[12px] first:rounded-l-md first:border-r-0 last:rounded-r-md disabled:cursor-default ${
-                        on ? 'border-moss-800 bg-moss-800 text-white' : 'border-moss-300 bg-white text-moss-700 hover:bg-moss-50'
+                        on ? 'border-navy-800 bg-navy-800 text-white' : 'border-navy-300 bg-white text-navy-700 hover:bg-navy-50'
                       }`}
                     >
                       {v === 'calendar' ? 'Calendar year' : 'Fiscal year'}
@@ -76,21 +76,21 @@ export default function AssumptionsPage() {
               </div>
             </div>
           </div>
-          <p className="border-t border-moss-200 px-4 py-2.5 text-[12px] text-moss-600">
+          <p className="border-t border-navy-200 px-4 py-2.5 text-[12px] text-navy-600">
             Example: {yearLabel(sampleYear, 'fiscal')} runs {fiscalRange(sampleYear, a.fiscalStartMonth)}. Each model’s yearly figures are fiscal
             years. In fiscal view, the ROI, Forecast, Platform and Sales tables, the Roadmap timeline and the planning quarters all use fiscal names,
             and monthly sales plans run from the first fiscal month, {MONTHS[a.fiscalStartMonth - 1]}.
           </p>
         </Panel>
 
-        <Panel title="Discounting" aside={<span className="text-[12px] text-moss-500">Applies to every project’s ROI model</span>}>
+        <Panel title="Discounting" aside={<span className="text-[12px] text-navy-500">Applies to every project’s ROI model</span>}>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3">
             <label className={field}>
               WACC
               {canEdit ? (
                 <NumberInput ariaLabel="Portfolio WACC percent" value={a.waccPct} min={0} max={50} className="w-16" onChange={(v) => setAssumptions({ waccPct: v })} />
               ) : (
-                <span className="num font-medium text-moss-900">{a.waccPct}</span>
+                <span className="num font-medium text-navy-900">{a.waccPct}</span>
               )}
               %
             </label>
@@ -106,7 +106,7 @@ export default function AssumptionsPage() {
                       aria-pressed={on}
                       onClick={() => setAssumptions({ convention: c })}
                       className={`border px-2.5 py-1 text-[12px] first:rounded-l-md first:border-r-0 last:rounded-r-md disabled:cursor-default ${
-                        on ? 'border-moss-800 bg-moss-800 text-white' : 'border-moss-300 bg-white text-moss-700 hover:bg-moss-50'
+                        on ? 'border-navy-800 bg-navy-800 text-white' : 'border-navy-300 bg-white text-navy-700 hover:bg-navy-50'
                       }`}
                     >
                       {c === 'mid-year' ? 'Mid-year' : 'End of year'}
@@ -116,14 +116,14 @@ export default function AssumptionsPage() {
               </div>
             </div>
           </div>
-          <p className="border-t border-moss-200 px-4 py-2.5 text-[12px] text-moss-600">
+          <p className="border-t border-navy-200 px-4 py-2.5 text-[12px] text-navy-600">
             Changing either setting updates every project’s NPV, ROI, IRR and payback straight away. Mid-year treats each year’s cash as arriving
             evenly through the year (discounted by t − 0.5 years); end of year treats it as arriving on the last day (t years). A product manager can
             still fine-tune their own project on the Project view.
           </p>
         </Panel>
 
-        <Panel title="Departments" aside={<span className="text-[12px] text-moss-500">Rates feed labour, hire costs and every ROI model’s R&amp;D cost straight away</span>}>
+        <Panel title="Departments" aside={<span className="text-[12px] text-navy-500">Rates feed labour, hire costs and every ROI model’s R&amp;D cost straight away</span>}>
           <div className="overflow-x-auto">
             <table className={table}>
               <thead>
@@ -136,14 +136,14 @@ export default function AssumptionsPage() {
               </thead>
               <tbody>
                 {data.departments.map((d) => (
-                  <tr key={d.id} className="hover:bg-moss-50">
+                  <tr key={d.id} className="hover:bg-navy-50">
                     <td className={td}>
                       {canEdit ? (
                         <input
                           aria-label="Department name"
                           value={d.name}
                           onChange={(e) => updateDepartment(d.id, { name: e.target.value })}
-                          className="w-full rounded-md border border-moss-200 bg-moss-50 px-1.5 py-0.5 text-[13px] text-slateblue focus:border-moss-600 focus:bg-white focus:outline-none"
+                          className="w-full rounded-md border border-navy-200 bg-navy-50 px-1.5 py-0.5 text-[13px] text-slateblue focus:border-navy-600 focus:bg-white focus:outline-none"
                         />
                       ) : (
                         d.name
@@ -177,8 +177,8 @@ export default function AssumptionsPage() {
             </table>
           </div>
           {canEdit && (
-            <div className="border-t border-moss-200 px-4 py-2.5">
-              <button onClick={addDepartment} className="text-[12px] font-medium text-moss-600 hover:text-moss-900">
+            <div className="border-t border-navy-200 px-4 py-2.5">
+              <button onClick={addDepartment} className="text-[12px] font-medium text-navy-600 hover:text-navy-900">
                 + Add department
               </button>
             </div>
@@ -194,11 +194,11 @@ export default function AssumptionsPage() {
                   {canEdit ? (
                     <NumberInput ariaLabel={d.label} value={a[d.key]} min={0} max={d.unit === '%' ? 100 : undefined} className="w-20" onChange={(v) => setAssumptions({ [d.key]: v })} />
                   ) : (
-                    <span className="num font-medium text-moss-900">{a[d.key]}</span>
+                    <span className="num font-medium text-navy-900">{a[d.key]}</span>
                   )}
-                  <span className="text-moss-500">{d.unit}</span>
+                  <span className="text-navy-500">{d.unit}</span>
                 </label>
-                <p className="mt-0.5 text-[12px] text-moss-500">{d.note}</p>
+                <p className="mt-0.5 text-[12px] text-navy-500">{d.note}</p>
               </div>
             ))}
           </div>

@@ -1,7 +1,7 @@
 /**
  * APP LAYOUT
  * ----------
- * Dark green top bar with the role switcher, a light green side menu that
+ * Navy banner with a gold rule and the role switcher, a white side menu that
  * only lists the pages the current role may see, and the page on the right.
  */
 import { Fragment } from 'react';
@@ -20,7 +20,7 @@ function keepFilters(search: string): string {
 }
 
 const selectClass =
-  'rounded-md border border-moss-600 bg-moss-700 px-2 py-1 text-[13px] text-white focus:outline focus:outline-2 focus:outline-sage-300';
+  'rounded border border-white/30 bg-navy-700 px-2 py-1 text-[13px] text-white focus:outline focus:outline-2 focus:outline-gold-2';
 
 export default function Layout() {
   const { data, role, actingAsId, setRole, setActingAs, resetDemo } = useApp();
@@ -33,19 +33,19 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-10 bg-moss-800 text-white">
+      <header className="sticky top-0 z-10 border-b-[3px] border-gold bg-navy-800 text-white">
         <div className="flex min-h-12 flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2">
           <div className="mr-auto flex items-center gap-3">
             <Logo />
-            <span className="text-[17px] font-semibold tracking-tight" aria-label={`${APP_NAME}.`}>
+            <span className="font-serif text-[20px] font-semibold tracking-[-.01em]" aria-label={`${APP_NAME}.`}>
               {APP_NAME}
-              <span className="text-sage-300">.</span>
+              <span className="text-gold-2">.</span>
             </span>
-            <span className="hidden text-[13px] text-sage-200 sm:inline">{APP_TAGLINE}</span>
-            <span className="rounded-full bg-moss-700 px-2.5 py-0.5 text-[11px] text-sage-200">Demo data</span>
+            <span className="hidden text-[13px] text-mist-200 sm:inline">{APP_TAGLINE}</span>
+            <span className="rounded border border-gold-2/60 px-2 py-0.5 text-[10.5px] font-bold tracking-[.14em] text-gold-2 uppercase">Demo data</span>
           </div>
 
-          <label className="flex items-center gap-2 text-[13px] text-sage-200">
+          <label className="flex items-center gap-2 text-[13px] text-mist-200">
             View as
             <select className={selectClass} value={role} onChange={(e) => setRole(e.target.value as Role)}>
               {ROLES.map((r) => (
@@ -61,13 +61,13 @@ export default function Layout() {
                 navigate('/');
               }
             }}
-            className="order-last rounded-md border border-moss-600 px-2.5 py-1 text-[12px] text-sage-200 hover:bg-moss-700 hover:text-white"
+            className="order-last rounded border border-white/35 px-2.5 py-1 text-[12px] text-mist-200 hover:border-white hover:text-white"
           >
             Reset demo
           </button>
 
           {actors.length > 1 ? (
-            <label className="flex items-center gap-2 text-[13px] text-sage-200">
+            <label className="flex items-center gap-2 text-[13px] text-mist-200">
               Person
               <select className={selectClass} value={actingAsId} onChange={(e) => setActingAs(e.target.value)}>
                 {actors.map((p) => (
@@ -78,36 +78,36 @@ export default function Layout() {
               </select>
             </label>
           ) : (
-            <span className="text-[13px] text-sage-200">{actors[0]?.name}</span>
+            <span className="text-[13px] text-mist-200">{actors[0]?.name}</span>
           )}
         </div>
       </header>
 
       <div className="md:flex">
-        <aside className="border-b border-sage-200 bg-sage-100 md:sticky md:top-12 md:flex md:h-[calc(100vh-3rem)] md:w-56 md:shrink-0 md:flex-col md:border-r md:border-b-0">
+        <aside className="border-b border-navy-200 bg-white md:sticky md:top-[51px] md:flex md:h-[calc(100vh-51px)] md:w-56 md:shrink-0 md:flex-col md:border-r md:border-b-0">
           <nav className="flex gap-1 overflow-x-auto px-2 py-2 md:flex-col md:gap-0.5 md:overflow-y-auto md:py-4">
             {SECTIONS.filter((s) => canSee(role, s.id)).map((s, i, list) => {
               const startsGroup = s.group && s.group !== list[i - 1]?.group;
               return (
                 <Fragment key={s.id}>
                   {startsGroup && (
-                    <div className="hidden px-3 pt-3 pb-1 text-[11px] font-semibold text-moss-500 md:block">{s.group}</div>
+                    <div className="hidden px-3 pt-4 pb-1 text-[10.5px] font-bold tracking-[.14em] text-[#5b6b82] uppercase md:block">{s.group}</div>
                   )}
                   <NavLink
                     to={withPhase(s.path, phase) + keepFilters(search)}
                     end={s.path === '/'}
                     className={({ isActive }) =>
-                      `whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] ${s.group ? 'md:ml-2' : ''} ${
+                      `whitespace-nowrap rounded-r border-l-[3px] px-3 py-1.5 text-[13px] ${s.group ? 'md:ml-2' : ''} ${
                         isActive
-                          ? 'bg-white font-semibold text-moss-900 shadow-[0_0_0_1px_var(--color-sage-200)]'
-                          : 'text-moss-700 hover:bg-sage-200/60 hover:text-moss-900'
+                          ? 'border-gold bg-mist-100 font-bold text-navy-900'
+                          : 'border-transparent text-navy-600 hover:bg-mist-100 hover:text-navy-900'
                       }`
                     }
                   >
                     {s.group && <span className="md:hidden">{s.group}: </span>}
                     {s.label}
                     {s.id === 'inbox' && unreadCount > 0 && (
-                      <span className="num ml-2 rounded-full bg-moss-700 px-1.5 py-px text-[11px] font-medium text-white" aria-label={`${unreadCount} unread`}>
+                      <span className="num ml-2 rounded-full bg-gold px-1.5 py-px text-[11px] font-medium text-white" aria-label={`${unreadCount} unread`}>
                         {unreadCount}
                       </span>
                     )}
@@ -116,8 +116,8 @@ export default function Layout() {
               );
             })}
           </nav>
-          <p className="mt-auto hidden border-t border-sage-200 px-4 py-3 text-[12px] leading-snug text-moss-600 md:block">
-            <span className="font-semibold text-moss-800">{role}</span>
+          <p className="mt-auto hidden border-t border-navy-200 px-4 py-3 text-[12px] leading-snug text-navy-600 md:block">
+            <span className="font-semibold text-navy-800">{role}</span>
             <br />
             {ROLE_SUMMARY[role]}
           </p>

@@ -26,7 +26,7 @@ export default function AdminPage() {
   return (
     <>
       <PageHeader title="Admin" subtitle={`Users, who sees what, and connected systems. ${canEdit ? '' : 'View only: switch to the Admin role to make changes.'}`} />
-      <div className="mb-5 overflow-hidden rounded-[10px] border border-moss-200 bg-white">
+      <div className="mb-5 overflow-hidden rounded-md border border-navy-200 bg-white">
         <Tabs<TabId>
           label="Admin sections"
           active={tab as TabId}
@@ -56,7 +56,7 @@ function UsersTab({ canEdit }: { canEdit: boolean }) {
   return (
     <div className="space-y-5">
       {canEdit && <AddUser />}
-      <Panel title="Users" aside={<span className="num text-[12px] text-moss-500">{data.users.length} users · no real logins in the demo</span>}>
+      <Panel title="Users" aside={<span className="num text-[12px] text-navy-500">{data.users.length} users · no real logins in the demo</span>}>
         <div className="overflow-x-auto">
           <table className={table}>
             <thead>
@@ -71,10 +71,10 @@ function UsersTab({ canEdit }: { canEdit: boolean }) {
               {data.users.map((u) => {
                 const scoped = SCOPED_ROLES.includes(u.role);
                 return [
-                  <tr key={u.personId} className="hover:bg-moss-50">
+                  <tr key={u.personId} className="hover:bg-navy-50">
                     <td className={td}>
                       <div className="font-medium">{personName(data, u.personId)}</div>
-                      <div className="text-[12px] text-moss-500">{data.people.find((p) => p.id === u.personId)?.title}</div>
+                      <div className="text-[12px] text-navy-500">{data.people.find((p) => p.id === u.personId)?.title}</div>
                     </td>
                     <td className={td}>
                       {canEdit ? (
@@ -82,7 +82,7 @@ function UsersTab({ canEdit }: { canEdit: boolean }) {
                           aria-label={`${personName(data, u.personId)} role`}
                           value={u.role}
                           onChange={(e) => updateUser(u.personId, { role: e.target.value as Role })}
-                          className="rounded-md border border-moss-200 bg-white px-1.5 py-0.5 text-[13px]"
+                          className="rounded-md border border-navy-200 bg-white px-1.5 py-0.5 text-[13px]"
                         >
                           {ROLES.map((r) => (
                             <option key={r}>{r}</option>
@@ -92,7 +92,7 @@ function UsersTab({ canEdit }: { canEdit: boolean }) {
                         u.role
                       )}
                     </td>
-                    <td className={`${td} text-[12px] text-moss-600`}>
+                    <td className={`${td} text-[12px] text-navy-600`}>
                       {scoped ? (
                         u.visibleProjectIds.length ? (
                           u.visibleProjectIds.map((id) => data.projects.find((p) => p.id === id)?.name).join(', ')
@@ -100,13 +100,13 @@ function UsersTab({ canEdit }: { canEdit: boolean }) {
                           <span className="text-rust">None</span>
                         )
                       ) : (
-                        <span className="text-moss-400">Per role</span>
+                        <span className="text-navy-400">Per role</span>
                       )}
                     </td>
                     {canEdit && (
                       <td className={`${td} ${right}`}>
                         {scoped && (
-                          <button onClick={() => setEditing(editing === u.personId ? null : u.personId)} className="text-[12px] font-medium text-moss-600 hover:text-moss-900">
+                          <button onClick={() => setEditing(editing === u.personId ? null : u.personId)} className="text-[12px] font-medium text-navy-600 hover:text-navy-900">
                             {editing === u.personId ? 'Done' : 'Edit projects'}
                           </button>
                         )}
@@ -115,7 +115,7 @@ function UsersTab({ canEdit }: { canEdit: boolean }) {
                   </tr>,
                   editing === u.personId && (
                     <tr key={`${u.personId}-edit`}>
-                      <td colSpan={4} className="border-t border-moss-100 bg-sage-50 px-4 py-3">
+                      <td colSpan={4} className="border-t border-navy-100 bg-mist-50 px-4 py-3">
                         <ProjectPicker user={u} />
                       </td>
                     </tr>
@@ -138,11 +138,11 @@ function ProjectPicker({ user }: { user: AppUser }) {
     });
   return (
     <fieldset>
-      <legend className="mb-2 text-[12px] font-semibold text-moss-800">Projects {personName(data, user.personId)} can see</legend>
+      <legend className="mb-2 text-[12px] font-semibold text-navy-800">Projects {personName(data, user.personId)} can see</legend>
       <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
         {data.projects.map((p) => (
-          <label key={p.id} className="flex items-center gap-2 text-[13px] text-moss-800">
-            <input type="checkbox" className="size-4 accent-moss-700" checked={user.visibleProjectIds.includes(p.id)} onChange={(e) => toggle(p.id, e.target.checked)} />
+          <label key={p.id} className="flex items-center gap-2 text-[13px] text-navy-800">
+            <input type="checkbox" className="size-4 accent-navy-700" checked={user.visibleProjectIds.includes(p.id)} onChange={(e) => toggle(p.id, e.target.checked)} />
             {p.name}
           </label>
         ))}
@@ -158,17 +158,17 @@ function AddUser() {
   const [projects, setProjects] = useState<string[]>([]);
   const [added, setAdded] = useState('');
   const scoped = SCOPED_ROLES.includes(role);
-  const control = 'rounded-md border border-moss-300 bg-white px-2 py-1 text-[13px]';
+  const control = 'rounded-md border border-navy-300 bg-white px-2 py-1 text-[13px]';
 
   return (
     <Panel title="Add a user">
       <div className="space-y-3 px-4 py-3">
         <div className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-[12px] text-moss-600">
+          <label className="flex flex-col gap-1 text-[12px] text-navy-600">
             Name
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Jordan Lee" className={`${control} w-52`} />
           </label>
-          <label className="flex flex-col gap-1 text-[12px] text-moss-600">
+          <label className="flex flex-col gap-1 text-[12px] text-navy-600">
             Role
             <select value={role} onChange={(e) => setRole(e.target.value as Role)} className={control}>
               {ROLES.map((r) => (
@@ -184,20 +184,20 @@ function AddUser() {
               setName('');
               setProjects([]);
             }}
-            className="rounded-md bg-moss-800 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-moss-700 disabled:opacity-40"
+            className="rounded-md bg-gold px-3 py-1.5 text-[13px] font-medium text-white hover:bg-gold-dark disabled:opacity-40"
           >
             Add user
           </button>
         </div>
         {scoped && (
           <fieldset>
-            <legend className="mb-1 text-[12px] text-moss-600">Visible projects</legend>
+            <legend className="mb-1 text-[12px] text-navy-600">Visible projects</legend>
             <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
               {data.projects.map((p) => (
-                <label key={p.id} className="flex items-center gap-2 text-[13px] text-moss-800">
+                <label key={p.id} className="flex items-center gap-2 text-[13px] text-navy-800">
                   <input
                     type="checkbox"
-                    className="size-4 accent-moss-700"
+                    className="size-4 accent-navy-700"
                     checked={projects.includes(p.id)}
                     onChange={(e) => setProjects(e.target.checked ? [...projects, p.id] : projects.filter((x) => x !== p.id))}
                   />
@@ -208,7 +208,7 @@ function AddUser() {
           </fieldset>
         )}
         {added && (
-          <p className="text-[12px] font-medium text-moss-700" role="status">
+          <p className="text-[12px] font-medium text-navy-700" role="status">
             {added}
           </p>
         )}
@@ -227,10 +227,10 @@ function AccessTab({ canEdit }: { canEdit: boolean }) {
     <Panel
       title="Role visibility matrix"
       aside={
-        <span className="flex items-center gap-3 text-[12px] text-moss-500">
+        <span className="flex items-center gap-3 text-[12px] text-navy-500">
           E = edit · V = view · blank = hidden{canEdit && ' · click a cell to change it'}
           {canEdit && (
-            <button onClick={resetAccess} className="underline hover:text-moss-900">
+            <button onClick={resetAccess} className="underline hover:text-navy-900">
               Reset to defaults
             </button>
           )}
@@ -251,20 +251,20 @@ function AccessTab({ canEdit }: { canEdit: boolean }) {
           </thead>
           <tbody>
             {SECTIONS.map((s) => (
-              <tr key={s.id} className="hover:bg-moss-50">
+              <tr key={s.id} className="hover:bg-navy-50">
                 <td className={`${td} font-medium whitespace-nowrap`}>
-                  {s.group && <span className="font-normal text-moss-500">{s.group} · </span>}
+                  {s.group && <span className="font-normal text-navy-500">{s.group} · </span>}
                   {s.label}
                 </td>
                 {ROLES.map((r) => {
                   const a = accessMatrix[s.id]?.[r];
                   const locked = s.id === 'admin' && r === 'Admin';
                   const mark = a === 'edit' ? (
-                    <span className="inline-block w-5 rounded-md bg-moss-800 text-moss-50">E</span>
+                    <span className="inline-block w-5 rounded-md bg-navy-800 text-navy-50">E</span>
                   ) : a === 'view' ? (
-                    <span className="inline-block w-5 rounded-md border border-moss-300 text-moss-600">V</span>
+                    <span className="inline-block w-5 rounded-md border border-navy-300 text-navy-600">V</span>
                   ) : (
-                    <span className="inline-block w-5 text-moss-300">·</span>
+                    <span className="inline-block w-5 text-navy-300">·</span>
                   );
                   return (
                     <td key={r} className={`${td} num text-center`}>
@@ -272,7 +272,7 @@ function AccessTab({ canEdit }: { canEdit: boolean }) {
                         <button
                           onClick={() => setAccessCell(s.id, r, NEXT[a ?? 'none'])}
                           aria-label={`${r} on ${s.label}: ${a ?? 'hidden'}. Change`}
-                          className="rounded-md p-0.5 hover:bg-sage-100"
+                          className="rounded-md p-0.5 hover:bg-mist-100"
                         >
                           {mark}
                         </button>
@@ -287,7 +287,7 @@ function AccessTab({ canEdit }: { canEdit: boolean }) {
           </tbody>
         </table>
       </div>
-      <p className="border-t border-moss-200 px-4 py-2.5 text-[12px] text-moss-500">
+      <p className="border-t border-navy-200 px-4 py-2.5 text-[12px] text-navy-500">
         Changes apply at once: the menu and pages follow this matrix. Each click cycles hidden → view → edit.
       </p>
     </Panel>
@@ -325,22 +325,22 @@ function IntegrationsTab({ canEdit }: { canEdit: boolean }) {
               {c.name} <Tag tone="solid">Connected</Tag>
             </span>
           }
-          aside={<span className="text-[11px] text-moss-500">Mock · for show only</span>}
+          aside={<span className="text-[11px] text-navy-500">Mock · for show only</span>}
         >
-          <div className="space-y-3 px-4 py-3 text-[13px] text-moss-700">
+          <div className="space-y-3 px-4 py-3 text-[13px] text-navy-700">
             <p>{c.what}</p>
-            <ul className="space-y-1 text-[12px] text-moss-600">
+            <ul className="space-y-1 text-[12px] text-navy-600">
               {c.mapping.map((m) => (
                 <li key={m} className="flex items-center gap-2">
-                  <span className="size-1.5 rounded-full bg-moss-500" aria-hidden="true" />
+                  <span className="size-1.5 rounded-full bg-navy-500" aria-hidden="true" />
                   {m}
                 </li>
               ))}
             </ul>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-moss-100 pt-3">
-              <span className="num text-[12px] text-moss-500">Last sync {c.last}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-navy-100 pt-3">
+              <span className="num text-[12px] text-navy-500">Last sync {c.last}</span>
               {canEdit && (
-                <button onClick={() => syncIntegration(c.id)} className="rounded-md border border-moss-300 px-3 py-1 text-[12px] text-moss-700 hover:bg-moss-50">
+                <button onClick={() => syncIntegration(c.id)} className="rounded-md border border-navy-300 px-3 py-1 text-[12px] text-navy-700 hover:bg-navy-50">
                   Sync now
                 </button>
               )}
@@ -360,8 +360,8 @@ function DataTab() {
   return (
     <div className="space-y-4">
       <div
-        className={`rounded-[10px] border px-4 py-2.5 text-[13px] ${
-          problems.length ? 'border-rust/40 bg-white text-rust' : 'border-sage-300 bg-sage-50 text-moss-800'
+        className={`rounded-md border px-4 py-2.5 text-[13px] ${
+          problems.length ? 'border-rust/40 bg-white text-rust' : 'border-mist-300 bg-mist-50 text-navy-800'
         }`}
       >
         {problems.length === 0 ? (
@@ -380,7 +380,7 @@ function DataTab() {
         )}
       </div>
 
-      <Panel title="Departments" aside={<span className="text-[12px] text-moss-500">Edit rates on the Assumptions page</span>}>
+      <Panel title="Departments" aside={<span className="text-[12px] text-navy-500">Edit rates on the Assumptions page</span>}>
         <div className="overflow-x-auto">
           <table className={table}>
             <thead>
@@ -394,7 +394,7 @@ function DataTab() {
             </thead>
             <tbody>
               {data.departments.map((d) => (
-                <tr key={d.id} className="hover:bg-moss-50">
+                <tr key={d.id} className="hover:bg-navy-50">
                   <td className={td}>{d.name}</td>
                   <td className={`${td} num ${right}`}>{formatMoney(d.ratePerHour)}</td>
                   <td className={`${td} num ${right}`}>{d.capacityHoursPerYear.toLocaleString()}</td>
@@ -407,7 +407,7 @@ function DataTab() {
         </div>
       </Panel>
 
-      <Panel title="People" aside={<span className="text-[12px] text-moss-500">From the (mock) HR system</span>}>
+      <Panel title="People" aside={<span className="text-[12px] text-navy-500">From the (mock) HR system</span>}>
         <div className="overflow-x-auto">
           <table className={table}>
             <thead>
@@ -421,12 +421,12 @@ function DataTab() {
             </thead>
             <tbody>
               {data.people.map((p) => (
-                <tr key={p.id} className="hover:bg-moss-50">
+                <tr key={p.id} className="hover:bg-navy-50">
                   <td className={`${td} whitespace-nowrap`}>{p.name}</td>
                   <td className={td}>{p.title}</td>
                   <td className={td}>{departmentName(data, p.departmentId)}</td>
                   <td className={`${td} whitespace-nowrap`}>{personName(data, p.managerId)}</td>
-                  <td className={`${td} num ${right}`}>{p.capacityHoursPerYear ? p.capacityHoursPerYear.toLocaleString() : <span className="text-moss-400">—</span>}</td>
+                  <td className={`${td} num ${right}`}>{p.capacityHoursPerYear ? p.capacityHoursPerYear.toLocaleString() : <span className="text-navy-400">—</span>}</td>
                 </tr>
               ))}
             </tbody>

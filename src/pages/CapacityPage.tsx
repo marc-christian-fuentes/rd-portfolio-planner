@@ -18,10 +18,10 @@ function LoadBar({ pct }: { pct: number }) {
   const over = pct > 100;
   return (
     <div className="flex items-center gap-2">
-      <div className="h-2 w-28 shrink-0 overflow-hidden rounded-full bg-moss-100" aria-hidden="true">
-        <div className={`h-full rounded-full ${over ? 'bg-rust' : 'bg-moss-600'}`} style={{ width: `${Math.min(100, pct)}%` }} />
+      <div className="h-2 w-28 shrink-0 overflow-hidden rounded-full bg-navy-100" aria-hidden="true">
+        <div className={`h-full rounded-full ${over ? 'bg-rust' : 'bg-navy-600'}`} style={{ width: `${Math.min(100, pct)}%` }} />
       </div>
-      <span className={`num text-[12px] ${over ? 'font-semibold text-rust' : 'text-moss-700'}`}>{Math.round(pct)}%</span>
+      <span className={`num text-[12px] ${over ? 'font-semibold text-rust' : 'text-navy-700'}`}>{Math.round(pct)}%</span>
     </div>
   );
 }
@@ -95,7 +95,7 @@ export default function CapacityPage() {
                     .filter((h) => h.departmentId === d.id && h.status !== 'Approved' && h.status !== 'Rejected')
                     .reduce((s, h) => s + h.hours, 0);
                   return (
-                    <tr key={d.id} className="hover:bg-moss-50">
+                    <tr key={d.id} className="hover:bg-navy-50">
                       <td className={`${td} font-medium`}>{d.name}</td>
                       <td className={`${td} num ${right}`}>{people.length}</td>
                       <td className={`${td} num ${right}`}>{hrs(cap)}</td>
@@ -104,7 +104,7 @@ export default function CapacityPage() {
                         <LoadBar pct={cap ? (alloc / cap) * 100 : 0} />
                       </td>
                       <td className={`${td} num ${right}`}>{hrs(Math.max(0, cap - alloc))}</td>
-                      <td className={`${td} num ${right} ${pendingHours ? 'text-ochre' : 'text-moss-300'}`}>
+                      <td className={`${td} num ${right} ${pendingHours ? 'text-ochre' : 'text-navy-300'}`}>
                         {pendingHours ? hrs(pendingHours) : '–'}
                       </td>
                     </tr>
@@ -115,7 +115,7 @@ export default function CapacityPage() {
           </div>
         </Panel>
 
-        <Panel title="By person" aside={<span className="text-[12px] text-moss-500">Over 100% means more work than hours</span>}>
+        <Panel title="By person" aside={<span className="text-[12px] text-navy-500">Over 100% means more work than hours</span>}>
           <div className="overflow-x-auto">
             <table className={table}>
               <thead>
@@ -131,10 +131,10 @@ export default function CapacityPage() {
                 {[...resources]
                   .sort((a, b) => loadOf(b.id) - loadOf(a.id))
                   .map((p) => (
-                    <tr key={p.id} className="hover:bg-moss-50">
+                    <tr key={p.id} className="hover:bg-navy-50">
                       <td className={td}>
                         <div className="font-medium">{p.name}</div>
-                        <div className="text-[12px] text-moss-500">{data.departments.find((d) => d.id === p.departmentId)?.name}</div>
+                        <div className="text-[12px] text-navy-500">{data.departments.find((d) => d.id === p.departmentId)?.name}</div>
                       </td>
                       <td className={`${td} whitespace-nowrap`}>{personName(data, p.managerId)}</td>
                       <td className={`${td} num ${right}`}>{hrs(p.capacityHoursPerYear)}</td>
@@ -146,11 +146,11 @@ export default function CapacityPage() {
                           {allocations
                             .filter((a) => a.personId === p.id)
                             .map((a) => (
-                              <span key={a.id} className="rounded-full bg-moss-100 px-2 py-px text-[11px] text-moss-800">
+                              <span key={a.id} className="rounded-full bg-navy-100 px-2 py-px text-[11px] text-navy-800">
                                 {projectName(a.projectId)} <span className="num">{a.percent}%</span>
                               </span>
                             ))}
-                          {loadOf(p.id) === 0 && <span className="text-[12px] text-moss-400">Unallocated</span>}
+                          {loadOf(p.id) === 0 && <span className="text-[12px] text-navy-400">Unallocated</span>}
                         </div>
                       </td>
                     </tr>

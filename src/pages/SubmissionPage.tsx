@@ -35,7 +35,7 @@ export default function SubmissionPage() {
 
       {isPm && (
         <section className="mb-6">
-          <h2 className="mb-2 text-[15px] font-semibold text-moss-900">Your projects</h2>
+          <h2 className="mb-2 text-[15px] font-semibold text-navy-900">Your projects</h2>
           {mine.length === 0 ? (
             <NothingToSubmit />
           ) : (
@@ -51,7 +51,7 @@ export default function SubmissionPage() {
       <Panel
         title={`Submitted for ${qn(plan.quarter)}`}
         aside={
-          <span className="num text-[12px] text-moss-500">
+          <span className="num text-[12px] text-navy-500">
             {hidden > 0 ? `${entries.length} of ${plan.entries.length} projects` : `${entries.length} projects`}
           </span>
         }
@@ -73,24 +73,24 @@ export default function SubmissionPage() {
                 const p = data.projects.find((x) => x.id === e.projectId)!;
                 const r = roiFor(p.id);
                 return (
-                  <tr key={e.projectId} className="hover:bg-moss-50">
+                  <tr key={e.projectId} className="hover:bg-navy-50">
                     <td className={td}>
                       <div className="font-medium">{p.name}</div>
-                      <div className="text-[12px] text-moss-500">
+                      <div className="text-[12px] text-navy-500">
                         <PhaseMarker phase={p.phase} />
                       </div>
                     </td>
                     <td className={`${td} whitespace-nowrap`}>{personName(data, p.ownerId)}</td>
                     <td className={td}>{e.goal}</td>
-                    <td className={`${td} num ${right}`}>{r ? formatK(r.npv) : <span className="text-moss-400">No model</span>}</td>
+                    <td className={`${td} num ${right}`}>{r ? formatK(r.npv) : <span className="text-navy-400">No model</span>}</td>
                     <td className={`${td} num ${right}`}>{r?.roiPct != null ? `${r.roiPct.toFixed(0)}%` : '—'}</td>
-                    <td className={`${td} num whitespace-nowrap text-moss-500`}>{e.submittedAt}</td>
+                    <td className={`${td} num whitespace-nowrap text-navy-500`}>{e.submittedAt}</td>
                   </tr>
                 );
               })}
               {entries.length === 0 && (
                 <tr>
-                  <td colSpan={6} className={`${td} text-moss-500`}>
+                  <td colSpan={6} className={`${td} text-navy-500`}>
                     {hidden > 0 ? 'None of your visible projects are submitted yet.' : 'Nothing submitted yet.'}
                   </td>
                 </tr>
@@ -99,7 +99,7 @@ export default function SubmissionPage() {
           </table>
         </div>
         {hidden > 0 && (
-          <p className="border-t border-moss-200 px-4 py-2.5 text-[12px] text-moss-500">
+          <p className="border-t border-navy-200 px-4 py-2.5 text-[12px] text-navy-500">
             {hidden} more {hidden === 1 ? 'project was' : 'projects were'} submitted by other product managers. You only see the projects Admin has
             shared with you.
           </p>
@@ -119,19 +119,19 @@ function NothingToSubmit() {
     visibleProjects(data, 'Product Manager', person.id).some((p) => SUBMITTABLE_PHASES.includes(p.phase)),
   );
   return (
-    <div className="rounded-[10px] border border-dashed border-moss-300 bg-white px-4 py-3 text-[13px] text-moss-700">
+    <div className="rounded-md border border-dashed border-navy-300 bg-white px-4 py-3 text-[13px] text-navy-700">
       <p>
         None of your projects can be submitted this quarter. Only projects that are {SUBMITTABLE_PHASES.join(', ').replace(/, ([^,]*)$/, ' or $1')} take part
         in quarterly planning, and yours are all completed.
       </p>
       {others.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <span className="text-moss-600">Try it as:</span>
+          <span className="text-navy-600">Try it as:</span>
           {others.map((person) => (
             <button
               key={person.id}
               onClick={() => setActingAs(person.id)}
-              className="rounded-md border border-moss-300 bg-white px-2.5 py-1 text-[12px] font-medium text-moss-800 hover:bg-moss-50"
+              className="rounded-md border border-navy-300 bg-white px-2.5 py-1 text-[12px] font-medium text-navy-800 hover:bg-navy-50"
             >
               {person.name}
             </button>
@@ -153,39 +153,39 @@ function SubmissionCard({ project }: { project: Project }) {
   const goal = entry ? entry.goal : draft;
 
   return (
-    <div className={`rounded-[10px] border bg-white p-4 ${entry ? 'border-moss-500' : 'border-moss-200'}`}>
+    <div className={`rounded-md border bg-white p-4 ${entry ? 'border-navy-500' : 'border-navy-200'}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-[14px] font-semibold text-moss-900">{project.name}</div>
+        <div className="text-[14px] font-semibold text-navy-900">{project.name}</div>
         {entry ? <Tag tone="solid">Submitted</Tag> : <Tag>Not submitted</Tag>}
       </div>
-      <div className="mt-1 flex flex-wrap gap-x-4 text-[12px] text-moss-600">
+      <div className="mt-1 flex flex-wrap gap-x-4 text-[12px] text-navy-600">
         <PhaseMarker phase={project.phase} />
         <span className="num">NPV {r ? formatK(r.npv) : '—'}</span>
         <span className="num">ROI {r?.roiPct != null ? `${r.roiPct.toFixed(0)}%` : '—'}</span>
       </div>
-      <p className="mt-2 text-[13px] text-moss-600">{project.description}</p>
-      <label className="mt-3 block text-[12px] text-moss-600">
+      <p className="mt-2 text-[13px] text-navy-600">{project.description}</p>
+      <label className="mt-3 block text-[12px] text-navy-600">
         Quarterly goal
         <textarea
           value={goal}
           disabled={!open}
           rows={2}
           onChange={(e) => (entry ? updatePlanGoal(project.id, e.target.value) : setDraft(e.target.value))}
-          className="mt-1 block w-full rounded-md border border-moss-300 bg-white px-2 py-1.5 text-[13px] text-moss-900 focus:border-moss-600 focus:outline-none disabled:bg-moss-50"
+          className="mt-1 block w-full rounded-md border border-navy-300 bg-white px-2 py-1.5 text-[13px] text-navy-900 focus:border-navy-600 focus:outline-none disabled:bg-navy-50"
         />
       </label>
       <div className="mt-3">
         {!open ? (
-          <span className="text-[12px] text-moss-500">Submissions are closed for {qn(plan.quarter)}.</span>
+          <span className="text-[12px] text-navy-500">Submissions are closed for {qn(plan.quarter)}.</span>
         ) : entry ? (
-          <button onClick={() => withdrawFromPlan(project.id)} className="rounded-md border border-moss-300 px-3 py-1 text-[13px] text-moss-700 hover:border-rust hover:text-rust">
+          <button onClick={() => withdrawFromPlan(project.id)} className="rounded-md border border-navy-300 px-3 py-1 text-[13px] text-navy-700 hover:border-rust hover:text-rust">
             Withdraw
           </button>
         ) : (
           <button
             disabled={!goal.trim()}
             onClick={() => submitToPlan(project.id, goal.trim())}
-            className="rounded-md bg-moss-800 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-moss-700 disabled:opacity-40"
+            className="rounded-md bg-gold px-3 py-1.5 text-[13px] font-medium text-white hover:bg-gold-dark disabled:opacity-40"
           >
             Submit for {qn(plan.quarter)}
           </button>

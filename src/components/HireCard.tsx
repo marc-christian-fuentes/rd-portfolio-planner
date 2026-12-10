@@ -20,21 +20,21 @@ export function HireCard({ hire, showProject = false }: { hire: ProposedHire; sh
   const rejected = hire.status === 'Rejected';
 
   return (
-    <div className="rounded-lg border border-moss-200 bg-white px-3 py-2.5">
+    <div className="rounded-lg border border-navy-200 bg-white px-3 py-2.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <div className="text-[13px] font-semibold text-moss-900">
+        <div className="text-[13px] font-semibold text-navy-900">
           {dept?.name ?? 'Hire'} hire
-          {showProject && project && <span className="font-normal text-moss-500"> · {project.name}</span>}
+          {showProject && project && <span className="font-normal text-navy-500"> · {project.name}</span>}
         </div>
         <span
           className={`rounded-full px-2 py-px text-[11px] font-medium ${
-            approved ? 'bg-moss-800 text-white' : rejected ? 'bg-rust/10 text-rust' : 'border border-ochre/50 text-ochre'
+            approved ? 'bg-navy-800 text-white' : rejected ? 'bg-rust/10 text-rust' : 'border border-ochre/50 text-ochre'
           }`}
         >
           {approved ? 'Approved · firm cost' : rejected ? 'Rejected' : `Proposed · ${hire.status.toLowerCase()}`}
         </span>
       </div>
-      <div className="num mt-0.5 text-[12px] text-moss-600">
+      <div className="num mt-0.5 text-[12px] text-navy-600">
         {hire.hours.toLocaleString('en-US')} hrs/yr · from {formatDay(hire.startDate)} · {money(hireAnnualCost(hire, data.departments))}/yr
       </div>
 
@@ -45,16 +45,16 @@ export function HireCard({ hire, showProject = false }: { hire: ProposedHire; sh
           const current = i === stepIndex;
           return (
             <li key={s.status} className="flex items-center gap-1">
-              {i > 0 && <span className="text-moss-300" aria-hidden="true">→</span>}
+              {i > 0 && <span className="text-navy-300" aria-hidden="true">→</span>}
               <span
                 className={`rounded-full px-2 py-px ${
                   done
-                    ? 'bg-moss-600 text-white'
+                    ? 'bg-navy-600 text-white'
                     : current
                       ? 'border border-ochre text-ochre'
                       : rejected
-                        ? 'bg-moss-50 text-moss-400 line-through'
-                        : 'bg-moss-50 text-moss-500'
+                        ? 'bg-navy-50 text-navy-400 line-through'
+                        : 'bg-navy-50 text-navy-500'
                 }`}
               >
                 {done ? '✓ ' : ''}
@@ -69,13 +69,13 @@ export function HireCard({ hire, showProject = false }: { hire: ProposedHire; sh
         <div className="mt-2.5 flex gap-2">
           <button
             onClick={() => decideHire(hire.id, true)}
-            className="rounded-md bg-moss-800 px-3 py-1 text-[12px] font-medium text-white hover:bg-moss-700"
+            className="rounded-md bg-gold px-3 py-1 text-[12px] font-medium text-white hover:bg-gold-dark"
           >
             Approve as {APPROVAL_STEPS[stepIndex].approver}
           </button>
           <button
             onClick={() => decideHire(hire.id, false)}
-            className="rounded-md border border-moss-300 bg-white px-3 py-1 text-[12px] text-moss-700 hover:border-rust hover:text-rust"
+            className="rounded-md border border-navy-300 bg-white px-3 py-1 text-[12px] text-navy-700 hover:border-rust hover:text-rust"
           >
             Reject
           </button>
@@ -85,7 +85,7 @@ export function HireCard({ hire, showProject = false }: { hire: ProposedHire; sh
       <div className="mt-2">
         <CommentToggle itemType="hire" itemId={hire.id} />
       </div>
-      <details className="mt-1 text-[12px] text-moss-500">
+      <details className="mt-1 text-[12px] text-navy-500">
         <summary className="cursor-pointer select-none">History</summary>
         <ul className="mt-1 space-y-0.5">
           {hire.history.map((h, i) => (

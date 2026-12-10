@@ -36,7 +36,7 @@ type EffectiveModel = (state: ExportState, projectId: string) => RoiModel | unde
 
 // Spreadsheet conventions: blue = input, black = formula.
 const BLUE = { argb: 'FF1F4E9F' };
-const HEADER_FILL = { type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb: 'FFE8EADF' } };
+const HEADER_FILL = { type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb: 'FFE6EAF0' } };
 const MONEY = '#,##0;(#,##0);"–"';
 const PRICE = '$#,##0.00';
 const PCT = '0.0%';
@@ -112,7 +112,7 @@ function projectSheet(ws: Worksheet, project: Project, model: RoiModel, result: 
   ws.getCell('A1').value = `${project.name}: ROI model`;
   ws.getCell('A1').font = { bold: true, size: 14 };
   ws.getCell('A2').value = `${platform} · ${project.phase} · Product manager: ${owner}`;
-  ws.getCell('A2').font = { color: { argb: 'FF6B7558' } };
+  ws.getCell('A2').font = { color: { argb: 'FF64748B' } };
 
   ws.getCell(`A${R.wacc}`).value = 'WACC (discount rate)';
   ws.getCell(`B${R.wacc}`).value = model.waccPct / 100;
@@ -122,7 +122,7 @@ function projectSheet(ws: Worksheet, project: Project, model: RoiModel, result: 
   ws.getCell(`B${R.midYear}`).value = model.convention === 'mid-year' ? 1 : 0;
   ws.getCell(`B${R.midYear}`).font = { color: BLUE };
   ws.getCell('A6').value = '$ thousands unless noted · blue = input, black = formula · change any blue cell and everything recalculates';
-  ws.getCell('A6').font = { italic: true, color: { argb: 'FF6B7558' } };
+  ws.getCell('A6').font = { italic: true, color: { argb: 'FF64748B' } };
 
   // Header row
   const header = ws.getRow(R.header);
@@ -167,7 +167,7 @@ function projectSheet(ws: Worksheet, project: Project, model: RoiModel, result: 
   model.years.forEach((_, i) => {
     const cell = ws.getCell(`${col(i + 2)}${R.t}`);
     cell.value = i + 1;
-    cell.font = { color: { argb: 'FF8E9677' } };
+    cell.font = { color: { argb: 'FF94A3B8' } };
   });
 
   label(R.units, 'Units sold (or active subscribers)');
@@ -257,7 +257,7 @@ function projectSheet(ws: Worksheet, project: Project, model: RoiModel, result: 
   notes.forEach((t, i) => {
     const cell = ws.getCell(`A${R.irr + 2 + i}`);
     cell.value = t;
-    cell.font = { italic: true, color: { argb: 'FF6B7558' } };
+    cell.font = { italic: true, color: { argb: 'FF64748B' } };
   });
 
   ws.views = [{ state: 'frozen', xSplit: 1, ySplit: R.header }];
@@ -295,7 +295,7 @@ export function buildRoiWorkbook(wb: Workbook, projectIds: string[], s: ExportSt
     summary.getCell('A1').value = 'greenlight. portfolio export';
     summary.getCell('A1').font = { bold: true, size: 14 };
     summary.getCell('A2').value = 'Each figure links to its project sheet, so edits there flow through here. $ thousands.';
-    summary.getCell('A2').font = { italic: true, color: { argb: 'FF6B7558' } };
+    summary.getCell('A2').font = { italic: true, color: { argb: 'FF64748B' } };
 
     const header = summary.getRow(4);
     ['Project', 'Platform', 'Phase', 'Revenue', 'NPV', 'Discounted ROI', 'IRR'].forEach((h, i) => (header.getCell(i + 1).value = h));

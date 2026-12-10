@@ -70,7 +70,7 @@ export default function SummaryPage() {
       >
         <PmFilter />
         <HiresToggle />
-        <div className="flex items-center gap-2 text-[13px] text-moss-600">
+        <div className="flex items-center gap-2 text-[13px] text-navy-600">
           Group by
           <div className="flex overflow-hidden rounded-md" role="group" aria-label="Group by">
             {[
@@ -84,7 +84,7 @@ export default function SummaryPage() {
                   aria-pressed={on}
                   onClick={() => setGroupBy(o.id)}
                   className={`border px-2.5 py-1 text-[12px] first:rounded-l-md first:border-r-0 last:rounded-r-md ${
-                    on ? 'border-moss-800 bg-moss-800 text-white' : 'border-moss-300 bg-white text-moss-700 hover:bg-moss-50'
+                    on ? 'border-navy-800 bg-navy-800 text-white' : 'border-navy-300 bg-white text-navy-700 hover:bg-navy-50'
                   }`}
                 >
                   {o.label}
@@ -107,7 +107,7 @@ export default function SummaryPage() {
       <Panel
         title={groupBy === 'pm' ? 'By product manager' : 'By product platform'}
         aside={
-          <span className="text-[12px] text-moss-500">
+          <span className="text-[12px] text-navy-500">
             {pendingHires} pending hire{pendingHires === 1 ? '' : 's'} {includePendingHires ? 'included in R&D' : 'left out'}
           </span>
         }
@@ -135,7 +135,7 @@ export default function SummaryPage() {
               {shownGroups.length > 1 && <MetricsRow label="Total" totals={totals} strong />}
               {shownGroups.length === 0 && (
                 <tr>
-                  <td colSpan={10} className={`${td} text-moss-500`}>
+                  <td colSpan={10} className={`${td} text-navy-500`}>
                     No projects for this selection.
                   </td>
                 </tr>
@@ -145,7 +145,7 @@ export default function SummaryPage() {
         </div>
       </Panel>
 
-      <h2 className="mt-8 mb-3 text-[15px] font-semibold text-moss-900">Projects by phase</h2>
+      <h2 className="mt-8 mb-3 text-[15px] font-semibold text-navy-900">Projects by phase</h2>
       <PipelineBoard projects={projects} />
     </>
   );
@@ -154,7 +154,7 @@ export default function SummaryPage() {
 function GroupLabel({ group }: { group: Group }) {
   return (
     <>
-      <Link to={group.to} className="font-semibold text-moss-900 underline decoration-moss-300 underline-offset-2 hover:decoration-moss-700">
+      <Link to={group.to} className="font-semibold text-navy-900 underline decoration-navy-300 underline-offset-2 hover:decoration-navy-700">
         {group.label}
       </Link>
       {group.launched && (
@@ -162,21 +162,21 @@ function GroupLabel({ group }: { group: Group }) {
           <Tag tone="solid">Launched</Tag>
         </span>
       )}
-      {group.note && <div className="text-[12px] text-moss-500">{group.note}</div>}
+      {group.note && <div className="text-[12px] text-navy-500">{group.note}</div>}
     </>
   );
 }
 
 function MetricsRow({ label, totals, strong }: { label: ReactNode; totals: Totals; strong?: boolean }) {
-  const cell = `${td} num ${right} ${strong ? 'border-t-moss-300 font-semibold' : ''}`;
+  const cell = `${td} num ${right} ${strong ? 'border-t-navy-300 font-semibold' : ''}`;
   const margin = marginPctOf(totals);
   const roi = roiPctOf(totals);
   return (
-    <tr className={strong ? '' : 'hover:bg-moss-50'}>
-      <td className={`${td} ${strong ? 'border-t-moss-300 font-semibold' : ''}`}>{label}</td>
+    <tr className={strong ? '' : 'hover:bg-navy-50'}>
+      <td className={`${td} ${strong ? 'border-t-navy-300 font-semibold' : ''}`}>{label}</td>
       <td className={cell} title={`${totals.withModel} of ${totals.projects} have an ROI model`}>
         {totals.projects}
-        {totals.withModel < totals.projects && <span className="text-moss-400"> · {totals.withModel} with ROI</span>}
+        {totals.withModel < totals.projects && <span className="text-navy-400"> · {totals.withModel} with ROI</span>}
       </td>
       <td className={cell}>{formatAccounting(totals.revenue)}</td>
       <td className={cell}>{formatAccounting(-totals.cogs)}</td>

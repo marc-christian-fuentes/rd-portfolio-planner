@@ -46,10 +46,10 @@ export function PipelineBoard({ projects }: { projects: Project[] }) {
           const hidden = column.length - shown.length;
           return (
             <section key={phase} aria-label={`${phase}, ${column.length} projects`} className="min-w-0">
-              <h3 className="rounded-lg bg-moss-100 px-3 py-1.5 text-[13px] font-semibold text-moss-900">
-                {SHORT[phase]} <span className="num font-normal text-moss-500">· {column.length}</span>
+              <h3 className="rounded-lg bg-navy-100 px-3 py-1.5 text-[13px] font-semibold text-navy-900">
+                {SHORT[phase]} <span className="num font-normal text-navy-500">· {column.length}</span>
               </h3>
-              <p className="h-6 px-1 pt-1 text-[12px] text-moss-500">{TENTATIVE.includes(phase) ? 'Tentative' : ''}</p>
+              <p className="h-6 px-1 pt-1 text-[12px] text-navy-500">{TENTATIVE.includes(phase) ? 'Tentative' : ''}</p>
               <ul className="space-y-2">
                 {shown.map((p) => {
                   const npv = roiFor(p.id)?.npv ?? null;
@@ -57,20 +57,20 @@ export function PipelineBoard({ projects }: { projects: Project[] }) {
                     <li key={p.id}>
                       <Link
                         to={`/project/${p.id}?phase=${encodeURIComponent(phase)}`}
-                        className="block rounded-lg border border-moss-200 bg-white px-3 py-2 hover:border-moss-500 focus-visible:outline-2 focus-visible:outline-moss-600"
+                        className="block rounded-lg border border-navy-200 bg-white px-3 py-2 hover:border-navy-500 focus-visible:outline-2 focus-visible:outline-navy-600"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-[13px] leading-snug font-semibold text-moss-900">{p.name}</span>
+                          <span className="text-[13px] leading-snug font-semibold text-navy-900">{p.name}</span>
                           {planRank(p.id) && (
                             <span
-                              className="num shrink-0 rounded-full bg-moss-800 px-1.5 py-px text-[10px] font-medium text-white"
+                              className="num shrink-0 rounded-full bg-navy-800 px-1.5 py-px text-[10px] font-medium text-white"
                               title={`Priority #${planRank(p.id)} in the published ${qn(plan.quarter)} plan`}
                             >
                               {qn(plan.quarter).split(' ').find((w) => w.startsWith('Q'))} #{planRank(p.id)}
                             </span>
                           )}
                         </div>
-                        <div className="mt-0.5 flex items-baseline justify-between gap-2 text-[12px] text-moss-500">
+                        <div className="mt-0.5 flex items-baseline justify-between gap-2 text-[12px] text-navy-500">
                           <span className="truncate">{platformName(p.platformId)}</span>
                           <span className="num shrink-0">{npv != null ? `NPV ${formatK(npv)}` : 'No ROI yet'}</span>
                         </div>
@@ -78,12 +78,12 @@ export function PipelineBoard({ projects }: { projects: Project[] }) {
                     </li>
                   );
                 })}
-                {column.length === 0 && <li className="px-1 text-[12px] text-moss-400">None</li>}
+                {column.length === 0 && <li className="px-1 text-[12px] text-navy-400">None</li>}
               </ul>
               {column.length > CARD_LIMIT && (
                 <button
                   onClick={() => setExpanded(open ? expanded.filter((x) => x !== phase) : [...expanded, phase])}
-                  className="mt-2 px-1 text-[12px] font-medium text-moss-600 hover:text-moss-900"
+                  className="mt-2 px-1 text-[12px] font-medium text-navy-600 hover:text-navy-900"
                 >
                   {open ? 'Show less' : `+ ${hidden} more`}
                 </button>
@@ -92,7 +92,7 @@ export function PipelineBoard({ projects }: { projects: Project[] }) {
           );
         })}
       </div>
-      <p className="mt-4 text-[12px] text-moss-500">Revenue planning unlocks from In Development onward; earlier phases are tentative.</p>
+      <p className="mt-4 text-[12px] text-navy-500">Revenue planning unlocks from In Development onward; earlier phases are tentative.</p>
     </>
   );
 }

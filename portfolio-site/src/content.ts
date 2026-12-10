@@ -11,6 +11,7 @@
  */
 export const showOnSite: Record<string, boolean> = {
   'ai-cost-model': true,
+  'aws-cloud-cost-model': true,
   greenlight: false, // Paused: active work in my current role.
 };
 
@@ -108,6 +109,27 @@ export const projects: Project[] = [
     liveLabel: 'Try the model',
     codeUrl: 'https://github.com/marc-christian-fuentes/ai-cost-model',
     note: 'Prices as of December 2026. Always confirm current rates with each provider.',
+  },
+  {
+    slug: 'aws-cloud-cost-model',
+    name: 'AWS Cloud Cost Model',
+    kind: 'Interactive model',
+    tagline: 'What does it cost to run each customer on AWS?',
+    year: '2026',
+    summary:
+      'A monthly forecast of AWS cost of revenue and gross margin for a subscription software business, broken down by customer, hosting region and package, so pricing and margin decisions rest on what each customer actually costs to serve.',
+    highlights: [
+      'Every input is editable: pricing, growth drivers, the customer list, AWS rates by region and a cloud bill tracker. Each output updates instantly.',
+      'A dashboard, annual summary and monthly P&L, with gross margin, cloud-only margin and exit ARR by fiscal year, region and package. The fiscal year-end is configurable.',
+      'A deal pricer that tests a new customer’s price against its AWS cost before it’s signed.',
+      'Downloads a live Excel workbook with every formula, chart and check intact, matched to the app’s numbers to under a cent.',
+    ],
+    stack: ['React', 'TypeScript', 'Recharts', 'Excel (.xlsx)', 'Vercel'],
+    image: '/projects/aws-cloud-cost-model.jpg',
+    imageAlt: 'AWS Cloud Cost Model dashboard: revenue, gross profit, gross margin and exit ARR for the selected fiscal year.',
+    liveUrl: 'https://cloud-cogs-model.vercel.app',
+    liveLabel: 'Try the model',
+    note: 'All companies and figures are illustrative. AWS prices are indicative list prices as of December 2026.',
   },
   {
     slug: 'greenlight',

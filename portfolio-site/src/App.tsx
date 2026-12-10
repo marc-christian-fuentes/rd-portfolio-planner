@@ -60,7 +60,7 @@ function ProjectFeature({ p }: { p: Project }) {
   return (
     <article id={p.slug} aria-labelledby={`${p.slug}-title`} className="scroll-mt-20 border border-rule bg-white">
       <a
-        href={p.liveUrl ?? p.codeUrl}
+        href={p.liveUrl}
         target="_blank"
         rel="noreferrer"
         className={`group block border-b border-rule bg-navy-100/60 p-4 md:p-6 ${focusRing}`}
@@ -102,11 +102,6 @@ function ProjectFeature({ p }: { p: Project }) {
             {p.liveUrl && (
               <a href={p.liveUrl} target="_blank" rel="noreferrer" className={buttonPrimary}>
                 {p.liveLabel ?? 'Open it'} <span aria-hidden="true">→</span>
-              </a>
-            )}
-            {p.codeUrl && (
-              <a href={p.codeUrl} target="_blank" rel="noreferrer" className={buttonSecondary}>
-                View the code
               </a>
             )}
           </div>
@@ -290,14 +285,6 @@ export default function App() {
               className={`inline-flex items-center rounded-[3px] bg-gold-200 px-5 py-2.5 text-[14px] font-medium text-navy-950 hover:bg-white ${focusRing}`}
             >
               Message me on LinkedIn
-            </a>
-            <a
-              href={profile.links.github}
-              target="_blank"
-              rel="noreferrer"
-              className={`inline-flex items-center rounded-[3px] border border-white/30 px-5 py-2.5 text-[14px] font-medium text-white hover:border-white ${focusRing}`}
-            >
-              GitHub
             </a>
           </div>
         </div>

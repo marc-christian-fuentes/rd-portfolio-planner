@@ -64,7 +64,8 @@ export const expertise = [
  * Turn each on or off in `showOnSite` at the top of this file.
  * To add one, copy a block below, change the words and links, and drop a
  * screenshot into public/projects/ (any size works; 16:10 looks best).
- * Leave liveUrl or codeUrl out if a project doesn't have one.
+ * Leave liveUrl out if a project doesn't have one. codeUrl is kept for
+ * reference but not shown on the site.
  */
 export interface Project {
   slug: string;

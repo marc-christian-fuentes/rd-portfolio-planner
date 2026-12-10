@@ -257,16 +257,6 @@ export default function App() {
                         <p className="text-[13px] text-slate-500 tabular-nums">{r.dates}</p>
                       </div>
                       <p className="text-[13px] text-slate-500">{r.place}</p>
-                      {r.points && (
-                        <ul className="mt-3 space-y-2">
-                          {r.points.map((pt) => (
-                            <li key={pt} className="flex gap-3 text-[14.5px] leading-relaxed text-slate-600">
-                              <span className="mt-[9px] h-px w-3 shrink-0 bg-gold-500" aria-hidden="true" />
-                              {pt}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
                     </li>
                   ))}
                 </ol>

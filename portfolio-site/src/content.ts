@@ -138,7 +138,6 @@ export interface Role {
   title: string;
   dates: string;
   place: string;
-  points?: string[];
 }
 
 export interface Job {
@@ -158,16 +157,7 @@ export const experience: Job[] = [
   {
     company: 'Vendasta',
     roles: [
-      {
-        title: 'Financial Analyst II',
-        dates: 'Aug 2021 – Dec 2024',
-        place: 'Saskatoon, Saskatchewan',
-        points: [
-          'Led my team through integrating the FP&A and financial reporting processes of two of our newest acquisitions.',
-          'Built and developed the sales organisation’s commission calculators, giving managers insight into individual performance and a gauge of how well the compensation plan was working against its key metrics.',
-          'Modelled sales efficiency and pinned down the most productive customer segments, maintaining 97%+ NRR and lower churn risk while giving sales teams more precise target ICPs.',
-        ],
-      },
+      { title: 'Financial Analyst II', dates: 'Aug 2021 – Dec 2024', place: 'Saskatoon, Saskatchewan' },
       { title: 'Sales Development Representative', dates: 'May 2021 – Aug 2021', place: 'Saskatoon, Saskatchewan' },
     ],
   },
@@ -177,7 +167,17 @@ export const experience: Job[] = [
   },
 ];
 
-export const skills = ['Financial modelling', 'Microsoft Excel', 'Python', 'Google Cloud Platform (GCP)', 'Google Workspace'];
+/** The “Tools” list in Education and credentials. */
+export const skills = [
+  'NetSuite',
+  'Microsoft Excel',
+  'Claude and Claude Code',
+  'MCP (Model Context Protocol)',
+  'Python',
+  'Google Cloud Platform (GCP)',
+  'Google Workspace',
+  'Vercel',
+];
 
 export const certifications = ['CFA Program candidate', 'Bloomberg Market Concepts'];
 

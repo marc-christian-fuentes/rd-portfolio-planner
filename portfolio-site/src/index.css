@@ -1,20 +1,22 @@
 @import 'tailwindcss';
 
-/* Same palette and type as greenlight.: dark olive, light green, DM Sans. */
+/* Navy, ivory and a muted gold, with a serif for headings: the look of a
+   finance or advisory practice. */
 @theme {
-  --font-sans: 'DM Sans Variable', 'Segoe UI', sans-serif;
-  --color-moss-50: #f4f5f0;
-  --color-moss-100: #e8eadf;
-  --color-moss-200: #d7dacb;
-  --color-moss-300: #bfc3ad;
-  --color-moss-500: #6b7558;
-  --color-moss-600: #4f6a2c;
-  --color-moss-700: #3c5222;
-  --color-moss-800: #263419;
-  --color-moss-900: #1a2112;
-  --color-sage-100: #e3eed6;
-  --color-sage-200: #cfe0bb;
-  --color-sage-300: #b2cc94;
+  --font-sans: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+  --color-paper: #fbfaf7;
+  --color-rule: #e4e0d6;
+  --color-ink: #141a24;
+  --color-slate-600: #4a5466;
+  --color-slate-500: #6a7385;
+  --color-navy-950: #0a1830;
+  --color-navy-900: #0e2240;
+  --color-navy-800: #173158;
+  --color-navy-100: #e6eaf1;
+  --color-gold-600: #8f6d36;
+  --color-gold-500: #a8834a;
+  --color-gold-200: #e9dcc0;
 }
 
 html {
@@ -22,7 +24,7 @@ html {
 }
 
 body {
-  @apply bg-moss-50 font-sans text-moss-900 antialiased;
+  @apply bg-paper font-sans text-ink antialiased;
 }
 
 @media (prefers-reduced-motion: reduce) {

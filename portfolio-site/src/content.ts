@@ -12,6 +12,7 @@
 export const showOnSite: Record<string, boolean> = {
   'ai-cost-model': true,
   'aws-cloud-cost-model': true,
+  'saas-operating-model': true,
   greenlight: false, // Paused: active work in my current role.
 };
 
@@ -145,6 +146,27 @@ export const projects: Project[] = [
     liveUrl: 'https://cloud-cogs-model.vercel.app',
     liveLabel: 'Try the model',
     note: 'All companies and figures are illustrative. AWS prices are indicative list prices as of December 2026.',
+  },
+  {
+    slug: 'saas-operating-model',
+    name: 'SaaS Operating Model',
+    kind: 'Interactive model',
+    tagline: 'From bookings to a three-statement forecast',
+    year: '2026',
+    summary:
+      'A full operating model for a subscription software business: customer contracts and a bookings plan flow through people, every operating cost, cost of revenue, capex and tax into a monthly P&L, balance sheet and cash flow, with cash runway and fundraising on top.',
+    highlights: [
+      'Built from the ground up: person-by-person headcount with raises, bonus and attrition, plus marketing, travel, software, facilities, consulting and R&D cost builds.',
+      'Load monthly actuals and the forecast rolls forward from the real balance sheet. Switch between fiscal and calendar years, a 1, 3 or 5-year horizon, and four currencies.',
+      'SaaS metrics (ARR, net and gross retention, CAC payback, burn multiple, Rule of 40) and a runway alert that says when to start raising.',
+      'Downloads a live, formula-driven Excel model, plus versions laid out for Vena, Datarails and Cube so actuals from the ERP drop straight into the model.',
+    ],
+    stack: ['React', 'TypeScript', 'Recharts', 'Excel (.xlsx)', 'Vercel'],
+    image: '/projects/saas-operating-model.jpg',
+    imageAlt: 'SaaS Operating Model dashboard: ending ARR, revenue, EBITDA, cash low point, runway and renewal alerts.',
+    liveUrl: 'https://saas-operating-model.vercel.app',
+    liveLabel: 'Try the model',
+    note: 'All companies and figures are illustrative.',
   },
   {
     slug: 'greenlight',

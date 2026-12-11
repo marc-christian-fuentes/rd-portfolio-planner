@@ -3,8 +3,9 @@
  * Sections: intro with credentials, expertise, selected work (only the
  * projects switched on in `showOnSite`, each with a hover/tap summary), experience, credentials, contact.
  */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
+  availability,
   certifications,
   credentials,
   education,
@@ -25,7 +26,6 @@ const NAV = [
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500';
 const buttonPrimary = `inline-flex items-center gap-2 rounded-[3px] bg-navy-900 px-5 py-2.5 text-[14px] font-medium text-white hover:bg-navy-800 ${focusRing}`;
-const buttonSecondary = `inline-flex items-center gap-2 rounded-[3px] border border-navy-900/25 bg-white px-5 py-2.5 text-[14px] font-medium text-navy-900 hover:border-navy-900 ${focusRing}`;
 
 function Section({
   id,
@@ -53,6 +53,150 @@ function Section({
         <div>{children}</div>
       </div>
     </section>
+  );
+}
+
+const NOTE_PAPER = 'linear-gradient(172deg, #fbf5e6 0%, #f4e9cd 60%, #eddcb4 100%)';
+const NOTE_W = 240; // px
+const PANEL_H = 64; // px: the note is three panels of this height
+const NOTE_EASE = 'cubic-bezier(.55,0,.25,1)';
+
+/** The front of the note, written out in full. Each panel shows its own third of it. */
+function NoteFront() {
+  return (
+    <div className="px-5 pt-6" style={{ width: NOTE_W, height: PANEL_H * 3 }}>
+      <p className="font-hand text-[27px] leading-[1.05] font-semibold text-navy-900">
+        {availability.before}
+        <span className="text-red-700 underline decoration-[2.5px] underline-offset-[5px]">{availability.highlight}</span>
+        {availability.after}
+      </p>
+      <p className="mt-2 font-hand text-[19px] leading-tight text-slate-600">{availability.aside}</p>
+    </div>
+  );
+}
+
+/** One third of the front: a window onto NoteFront at the given panel (0, 1 or 2). */
+function FrontSlice({ index }: { index: number }) {
+  return (
+    <div
+      className="absolute inset-0 overflow-hidden [backface-visibility:hidden]"
+      style={{ background: NOTE_PAPER, backgroundSize: `100% ${PANEL_H * 3}px`, backgroundPositionY: -index * PANEL_H }}
+    >
+      <div style={{ marginTop: -index * PANEL_H }}>
+        <NoteFront />
+      </div>
+      {/* a faint crease where the paper was folded */}
+      {index > 0 && <span className="absolute inset-x-0 top-0 h-px bg-[rgba(10,24,48,0.07)]" />}
+    </div>
+  );
+}
+
+/**
+ * The availability note: a taped-up sticky note beside the name.
+ * The first time a visitor moves the mouse or scrolls, it folds up in three
+ * (bottom third tucks in, then the middle folds up over the top), and the
+ * folded note reads "in the meantime, browse my selected work". Hovering
+ * the folded note opens it again, over the page.
+ */
+function AvailabilityNote() {
+  const [folded, setFolded] = useState(false);
+  const [peek, setPeek] = useState(false);
+
+  useEffect(() => {
+    const events = ['mousemove', 'scroll', 'wheel', 'touchmove'] as const;
+    let armed = false;
+    const fold = () => {
+      if (!armed) return;
+      setFolded(true);
+      events.forEach((e) => window.removeEventListener(e, fold));
+    };
+    // A short pause so the note is read before the first nudge folds it.
+    const timer = window.setTimeout(() => (armed = true), 900);
+    events.forEach((e) => window.addEventListener(e, fold, { passive: true }));
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, fold));
+    };
+  }, []);
+
+  const closed = folded && !peek;
+  // Folding: the bottom third tucks in first, then the middle folds up.
+  // Opening: the same steps in reverse.
+  const step = (first: boolean) => ({
+    transition: `transform 450ms ${NOTE_EASE} ${first === closed ? 0 : 380}ms`,
+  });
+
+  return (
+    <div
+      // Takes the note's full height while open, then just the folded third
+      // (the page closes up underneath; a re-opened note hangs over the page).
+      className="transition-[height] delay-300 duration-500 motion-reduce:transition-none"
+      style={{ height: 8 + PANEL_H * (folded ? 1 : 3) + 4 }}
+      onMouseEnter={() => folded && window.matchMedia('(hover: hover)').matches && setPeek(true)}
+      onMouseLeave={() => setPeek(false)}
+    >
+      <div className="relative z-30 rotate-[1.5deg] pt-2" style={{ width: NOTE_W }}>
+        {/* The tape */}
+        <span
+          aria-hidden="true"
+          className="absolute top-[-2px] left-1/2 z-40 h-[22px] w-[78px] -translate-x-1/2 rotate-[-3deg] bg-[rgba(214,196,158,0.6)] shadow-[0_1px_2px_rgba(10,24,48,0.15)] [mask-image:linear-gradient(90deg,transparent_0,#000_4px,#000_calc(100%-4px),transparent_100%)]"
+        />
+
+        <p className="sr-only">
+          {availability.before}
+          {availability.highlight}
+          {availability.after}. {availability.aside}
+        </p>
+
+        <div className="[perspective:900px]" aria-hidden="true">
+          <div className="[transform-style:preserve-3d]">
+            {/* Top third: stays taped to the page */}
+            <div
+              className="relative shadow-[0_8px_16px_-10px_rgba(10,24,48,0.35)]"
+              style={{ height: PANEL_H }}
+            >
+              <FrontSlice index={0} />
+            </div>
+
+            {/* Middle third: folds up over the top third; its back is the folded note's face */}
+            <div
+              className="absolute left-0 origin-top [transform-style:preserve-3d] motion-reduce:!transition-none"
+              style={{ top: PANEL_H, width: NOTE_W, height: PANEL_H, transform: `rotateX(${closed ? 180 : 0}deg)`, ...step(false) }}
+            >
+              <FrontSlice index={1} />
+              {/* The back of the middle third: what the folded note says */}
+              <div
+                className="absolute inset-0 flex items-center px-5 [backface-visibility:hidden] [transform:rotateX(180deg)] shadow-[0_6px_12px_-6px_rgba(10,24,48,0.35)]"
+                style={{ background: NOTE_PAPER }}
+              >
+                <p className="font-hand text-[19px] leading-tight text-navy-900">
+                  {availability.folded} <span>↓</span>
+                </p>
+              </div>
+
+              {/* Bottom third: tucks in behind the middle, against the page */}
+              <div
+                className="absolute left-0 origin-top [transform-style:preserve-3d] shadow-[0_14px_20px_-12px_rgba(10,24,48,0.4)] motion-reduce:!transition-none"
+                style={{ top: PANEL_H, width: NOTE_W, height: PANEL_H, transform: `rotateX(${closed ? -180 : 0}deg) translateZ(${closed ? -1 : 0}px)`, ...step(true) }}
+              >
+                <FrontSlice index={2} />
+                <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateX(180deg)]" style={{ background: NOTE_PAPER }} />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* When folded, the whole note is a link to Selected work */}
+        {closed && visibleProjects.length > 0 && (
+          <a
+            href="#work"
+            aria-label={`${availability.folded}`}
+            className={`absolute top-2 left-0 z-50 ${focusRing}`}
+            style={{ width: NOTE_W, height: PANEL_H }}
+          />
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -186,24 +330,17 @@ export default function App() {
         <section id="top" className="grid gap-10 pt-16 pb-16 md:pt-24 md:pb-20 lg:grid-cols-[1fr_340px] lg:items-end">
           <div>
             <p className="text-[12px] font-semibold tracking-[0.18em] text-gold-600 uppercase">{profile.location}</p>
-            <h1 className="mt-4 font-serif text-[44px] leading-[1.05] font-semibold tracking-tight text-navy-900 md:text-[64px]">
-              {profile.name}
-            </h1>
+            <div className="mt-4 flex flex-wrap items-start gap-x-8 gap-y-3">
+              <h1 className="font-serif text-[44px] leading-[1.05] font-semibold tracking-tight text-navy-900 md:text-[64px]">
+                {profile.name}
+              </h1>
+              {availability.show && <AvailabilityNote />}
+            </div>
             <p className="mt-4 text-[18px] font-medium text-navy-800 md:text-[20px]">{profile.headline}</p>
             <p className="mt-6 max-w-2xl text-[16.5px] leading-relaxed text-slate-600">{profile.intro}</p>
             <p className="mt-4 text-[14px] text-slate-500">
               Currently: <span className="text-ink">{profile.current}</span>
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#contact" className={buttonPrimary}>
-                Get in touch
-              </a>
-              {visibleProjects.length > 0 && (
-                <a href="#work" className={buttonSecondary}>
-                  View selected work
-                </a>
-              )}
-            </div>
           </div>
 
           <dl className="bg-navy-900 px-7 py-6 text-white">

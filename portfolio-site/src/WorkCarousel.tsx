@@ -98,17 +98,122 @@ function Pile({ side, count, height }: { side: 'left' | 'right'; count: number; 
   );
 }
 
+/* ---------- The summary ---------- */
+
+type SummaryControl = { open: boolean; hover: (on: boolean) => void; toggle: () => void };
+
+function SummaryImage({ p }: { p: Project }) {
+  return (
+    <a href={p.liveUrl} target="_blank" rel="noreferrer" className={`group block ${focusRing}`} aria-label={`${p.liveLabel ?? 'Open'}: ${p.name}`}>
+      <img
+        src={p.image}
+        alt={p.imageAlt}
+        width={1280}
+        height={800}
+        loading="lazy"
+        className="block aspect-[16/10] w-full border border-rule object-cover object-top shadow-[0_14px_30px_-18px_rgba(10,24,48,0.45)] transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+      />
+    </a>
+  );
+}
+
+function SummaryDetails({ p }: { p: Project }) {
+  return (
+    <>
+      <h4 className="text-[12px] font-semibold tracking-[0.14em] text-gold-600 uppercase">What it does</h4>
+      <ul className="mt-3 space-y-3">
+        {p.highlights.map((h) => (
+          <li key={h} className="border-l-2 border-gold-500 pl-4 text-[14px] leading-relaxed text-ink">
+            {h}
+          </li>
+        ))}
+      </ul>
+      <h4 className="mt-6 text-[12px] font-semibold tracking-[0.14em] text-gold-600 uppercase">Built with</h4>
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-slate-500">
+        {p.stack.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ul>
+      {p.note && <p className="mt-5 text-[12.5px] text-slate-500">{p.note}</p>}
+    </>
+  );
+}
+
+const GAP = 24; // px between cards (gap-x-6)
+
+/**
+ * The summary as a pop-up laid over the other cards on the page, so the
+ * card itself keeps its size. With three across: beside an outer card it's
+ * one wide panel (screenshot | details) over the other two; for the middle
+ * card the screenshot sits over the left card and the details over the right.
+ * With two across it covers the other card.
+ */
+function SummaryPopup({ p, col, size, open, hover }: { p: Project; col: number; size: number; open: boolean; hover: (on: boolean) => void }) {
+  const colW = `((100% - ${(size - 1) * GAP}px) / ${size})`;
+  const place = (start: number, span: number) => ({
+    left: `calc(${start} * (${colW} + ${GAP}px))`,
+    width: `calc(${span} * ${colW} + ${(span - 1) * GAP}px)`,
+  });
+  const others = Array.from({ length: size }, (_, i) => i).filter((i) => i !== col);
+  type Box = { start: number; span: number; parts: ('image' | 'details')[]; split?: boolean };
+  let boxes: Box[];
+  if (others.length === 1) boxes = [{ start: others[0], span: 1, parts: ['image', 'details'] }];
+  else if (others[1] - others[0] === 1) boxes = [{ start: others[0], span: 2, parts: ['image', 'details'], split: true }];
+  else boxes = [
+    { start: others[0], span: 1, parts: ['image'] },
+    { start: others[1], span: 1, parts: ['details'] },
+  ];
+  // The panel grows out from the side nearest the card.
+  const origin = (b: Box) => (b.start > col ? 'left center' : 'right center');
+
+  return (
+    <>
+      {boxes.map((b, i) => (
+        <div
+          key={i}
+          id={i === 0 ? `${p.slug}-summary` : undefined}
+          role={i === 0 ? 'region' : undefined}
+          aria-label={i === 0 ? `${p.name}: summary` : undefined}
+          inert={!open}
+          onMouseEnter={() => canHover() && hover(true)}
+          onMouseLeave={() => hover(false)}
+          className={`absolute top-0 z-30 min-h-full border border-navy-900/25 bg-white p-6 shadow-[0_30px_60px_-24px_rgba(10,24,48,0.5)] transition-[opacity,transform,visibility] duration-300 ease-out motion-reduce:transition-none md:p-7 ${
+            open ? 'visible scale-100 opacity-100' : 'invisible scale-[.96] opacity-0'
+          }`}
+          style={{ ...place(b.start, b.span), transformOrigin: origin(b), transitionDelay: open ? `${i * 60}ms` : '0ms' }}
+        >
+          <p className="text-[12px] font-semibold tracking-[0.14em] text-gold-600 uppercase">{p.name}</p>
+          <div className={`mt-4 ${b.split ? 'grid grid-cols-2 gap-7' : 'space-y-6'}`}>
+            {b.parts.includes('image') && (
+              <div>
+                <SummaryImage p={p} />
+              </div>
+            )}
+            {b.parts.includes('details') && (
+              <div>
+                <SummaryDetails p={p} />
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
 /* ---------- One project card ---------- */
 
 /**
  * Name, hook and description up front. Hovering the card (or tapping
- * "Preview the summary" on a phone) opens the full summary below it:
- * screenshot, what it does and what it's built with.
+ * "Preview the summary") opens the full summary: screenshot, what it does
+ * and what it's built with. On a laptop or tablet it pops up in front of
+ * the neighbouring cards; on a phone it slides open below the card.
  */
-function ProjectCard({ p, hidden }: { p: Project; hidden?: boolean }) {
-  const [hovered, setHovered] = useState(false);
-  const [pinned, setPinned] = useState(false);
-  const open = hovered || pinned;
+function ProjectCard({ p, hidden, ctl }: { p: Project; hidden?: boolean; ctl?: SummaryControl }) {
+  const [hoveredSelf, setHoveredSelf] = useState(false);
+  const [pinnedSelf, setPinnedSelf] = useState(false);
+  const open = ctl ? ctl.open : hoveredSelf || pinnedSelf;
+  const setHovered = (on: boolean) => (ctl ? ctl.hover(on) : setHoveredSelf(on));
   const panelId = `${p.slug}-summary`;
 
   return (
@@ -149,8 +254,9 @@ function ProjectCard({ p, hidden }: { p: Project; hidden?: boolean }) {
             aria-controls={panelId}
             tabIndex={hidden ? -1 : undefined}
             onClick={() => {
-              setPinned(!open);
-              setHovered(false);
+              if (ctl) return ctl.toggle();
+              setPinnedSelf(!open);
+              setHoveredSelf(false);
             }}
             className={`inline-flex items-center gap-2 rounded-[3px] px-0 py-2.5 text-[14px] font-medium text-navy-900 hover:text-navy-800 ${focusRing}`}
           >
@@ -168,49 +274,24 @@ function ProjectCard({ p, hidden }: { p: Project; hidden?: boolean }) {
       <div aria-hidden="true" className="absolute inset-0 border border-rule [backface-visibility:hidden] [transform:rotateY(180deg)]" style={{ background: BACK }} />
       </div>
 
-      {/* The summary: slides open on hover, or when the button is pressed. */}
-      <div
-        data-drawer
-        id={hidden ? undefined : panelId}
-        className={`grid transition-[grid-template-rows] duration-500 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
-        inert={!open}
-      >
-        <div className="overflow-hidden">
-          <div className="border-x border-b border-rule bg-[#f3f5f8] p-6">
-            <a
-              href={p.liveUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={`group block ${focusRing}`}
-              aria-label={`${p.liveLabel ?? 'Open'}: ${p.name}`}
-            >
-              <img
-                src={p.image}
-                alt={p.imageAlt}
-                width={1280}
-                height={800}
-                loading="lazy"
-                className="block aspect-[16/10] w-full border border-rule object-cover object-top shadow-[0_14px_30px_-18px_rgba(10,24,48,0.45)] transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
-              />
-            </a>
-            <h4 className="mt-6 text-[12px] font-semibold tracking-[0.14em] text-gold-600 uppercase">What it does</h4>
-            <ul className="mt-3 space-y-3">
-              {p.highlights.map((h) => (
-                <li key={h} className="border-l-2 border-gold-500 pl-4 text-[14px] leading-relaxed text-ink">
-                  {h}
-                </li>
-              ))}
-            </ul>
-            <h4 className="mt-6 text-[12px] font-semibold tracking-[0.14em] text-gold-600 uppercase">Built with</h4>
-            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-slate-500">
-              {p.stack.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-            {p.note && <p className="mt-5 text-[12.5px] text-slate-500">{p.note}</p>}
+      {/* On a phone the summary slides open below the card. (Wider screens show it over the neighbouring cards: see SummaryPopup.) */}
+      {!ctl && (
+        <div
+          data-drawer
+          id={hidden ? undefined : panelId}
+          className={`grid transition-[grid-template-rows] duration-500 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+          inert={!open}
+        >
+          <div className="overflow-hidden">
+            <div className="border-x border-b border-rule bg-[#f3f5f8] p-6">
+              <SummaryImage p={p} />
+              <div className="mt-6">
+                <SummaryDetails p={p} />
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </article>
   );
 }
@@ -230,6 +311,42 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
   });
   const page = Math.min(Math.floor(first / size), pageCount - 1);
   const shown = projects.slice(page * size, page * size + size);
+
+  // Which summary is open: hovered (laptop) or pinned with the button (touch).
+  // Only one at a time; paging closes it.
+  const popups = size > 1;
+  const [hoverSlug, setHoverSlug] = useState<string | null>(null);
+  const [pinSlug, setPinSlug] = useState<string | null>(null);
+  const hoverTimer = useRef(0);
+  const openSlug = hoverSlug ?? pinSlug;
+  const controlFor = (slug: string): SummaryControl => ({
+    open: openSlug === slug,
+    hover: (on) => {
+      window.clearTimeout(hoverTimer.current);
+      if (on) setHoverSlug(slug);
+      // a short grace period to move the mouse from the card onto the pop-up
+      else hoverTimer.current = window.setTimeout(() => setHoverSlug((h) => (h === slug ? null : h)), 160);
+    },
+    toggle: () => {
+      setHoverSlug(null);
+      setPinSlug(openSlug === slug ? null : slug);
+    },
+  });
+  useEffect(() => {
+    setHoverSlug(null);
+    setPinSlug(null);
+  }, [page, size]);
+  useEffect(() => {
+    if (!openSlug) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setHoverSlug(null);
+        setPinSlug(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [openSlug]);
 
   // The page being flipped away (only while it animates).
   const [leaving, setLeaving] = useState<{ items: Project[]; key: string; dir: Dir } | null>(null);
@@ -456,13 +573,17 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
           </div>
           <div ref={currentRef} key={`${size}-${page}`} className={`${pageGrid} relative z-[1] [grid-area:1/1]`}>
             {shown.map((p) => (
-              <ProjectCard key={p.slug} p={p} />
+              <ProjectCard key={p.slug} p={p} ctl={popups ? controlFor(p.slug) : undefined} />
             ))}
+            {popups &&
+              shown.map((p, i) => (
+                <SummaryPopup key={`pop-${p.slug}`} p={p} col={i} size={size} open={openSlug === p.slug} hover={controlFor(p.slug).hover} />
+              ))}
           </div>
           {leaving && (
             <div ref={leavingRef} key={`leaving-${leaving.key}`} aria-hidden="true" inert className={`${pageGrid} pointer-events-none relative z-10 [grid-area:1/1]`}>
               {leaving.items.map((p) => (
-                <ProjectCard key={p.slug} p={p} hidden />
+                <ProjectCard key={p.slug} p={p} hidden ctl={popups ? { open: false, hover: () => undefined, toggle: () => undefined } : undefined} />
               ))}
             </div>
           )}

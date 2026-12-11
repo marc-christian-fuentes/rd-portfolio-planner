@@ -3,7 +3,7 @@
  * Sections: intro with credentials, expertise, selected work (only the
  * projects switched on in `showOnSite`, each with a hover/tap summary), experience, credentials, contact.
  */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   availability,
   certifications,
@@ -54,6 +54,106 @@ function Section({
         <div>{children}</div>
       </div>
     </section>
+  );
+}
+
+/** A ragged, torn-paper outline for the note (same shape on every visit). */
+const tornEdge = (() => {
+  const jag = (i: number) => (Math.sin(i * 12.9898) * 43758.5453) % 1;
+  const pts: string[] = [];
+  const steps = 18;
+  for (let i = 0; i <= steps; i++) pts.push(`${(i / steps) * 100}% ${2 + Math.abs(jag(i)) * 3.5}%`);
+  for (let i = 1; i <= steps; i++) pts.push(`${97.5 - Math.abs(jag(i + 40)) * 3}% ${(i / steps) * 100}%`);
+  for (let i = steps - 1; i >= 0; i--) pts.push(`${(i / steps) * 100}% ${97 - Math.abs(jag(i + 80)) * 4}%`);
+  for (let i = steps - 1; i >= 1; i--) pts.push(`${2 + Math.abs(jag(i + 120)) * 3}% ${(i / steps) * 100}%`);
+  return `polygon(${pts.join(', ')})`;
+})();
+
+const paperNoise =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.16 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+
+/**
+ * The availability note: an aged paper notice nailed up beside the name.
+ * The first time a visitor moves the mouse or scrolls, it rolls up under the
+ * nail and the space it took closes up. Hovering (or tapping) the rolled-up
+ * note opens it again, hanging over the page like a pinned notice.
+ */
+function AvailabilityNote() {
+  const [rolled, setRolled] = useState(false);
+  const [peek, setPeek] = useState(false);
+
+  useEffect(() => {
+    const events = ['mousemove', 'scroll', 'wheel', 'touchmove'] as const;
+    let armed = false;
+    const fold = () => {
+      if (!armed) return;
+      setRolled(true);
+      events.forEach((e) => window.removeEventListener(e, fold));
+    };
+    // A short pause so the note is seen before the first nudge rolls it up.
+    const timer = window.setTimeout(() => (armed = true), 900);
+    events.forEach((e) => window.addEventListener(e, fold, { passive: true }));
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, fold));
+    };
+  }, []);
+
+  const open = !rolled || peek;
+
+  return (
+    <div
+      className={`grid transition-[grid-template-rows] duration-700 ease-[cubic-bezier(.6,0,.3,1)] motion-reduce:transition-none ${
+        rolled ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'
+      }`}
+      onMouseEnter={() => rolled && window.matchMedia('(hover: hover)').matches && setPeek(true)}
+      onMouseLeave={() => setPeek(false)}
+    >
+      <div className="relative z-30 min-h-[34px] w-[250px] pt-2 [filter:drop-shadow(0_10px_12px_rgba(10,24,48,0.22))_drop-shadow(0_2px_2px_rgba(10,24,48,0.15))]">
+        {/* The nail */}
+        <span
+          aria-hidden="true"
+          className="absolute top-[6px] left-1/2 z-20 h-[11px] w-[11px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#8a8f98,#2a2d33_60%,#111_100%)] shadow-[1px_2px_2px_rgba(0,0,0,0.45)]"
+        />
+
+        {/* The rolled-up paper, shown once the note has folded away */}
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-label={open ? 'Availability note' : 'Unroll the availability note'}
+          onClick={() => setPeek(!peek)}
+          className={`absolute top-[2px] left-1/2 z-10 h-[20px] w-[210px] -translate-x-1/2 rounded-full bg-[linear-gradient(180deg,#a97f4a_0%,#e9d4ac_30%,#f6ead0_48%,#d2b07a_75%,#9c7240_100%)] transition-opacity duration-300 motion-reduce:transition-none ${focusRing} ${
+            open ? 'pointer-events-none opacity-0' : 'opacity-100 delay-500'
+          }`}
+        />
+
+        {/* The paper itself */}
+        <div
+          aria-hidden={!open}
+          style={{ clipPath: tornEdge, backgroundImage: `${paperNoise}, radial-gradient(ellipse at 50% 42%, #fbf4e4 0%, #f3e6c9 45%, #e2c897 78%, #b88a52 100%)` }}
+          className={`origin-top -rotate-[1.5deg] px-6 pt-7 pb-6 transition-[transform,opacity] duration-700 ease-[cubic-bezier(.6,0,.3,1)] motion-reduce:transition-none ${
+            open ? 'opacity-100 [transform:perspective(700px)_rotateX(0deg)_scaleY(1)]' : 'opacity-0 [transform:perspective(700px)_rotateX(-80deg)_scaleY(0.12)]'
+          }`}
+        >
+          <p className="font-serif text-[18px] leading-snug font-semibold text-[#3a2a18]">
+            {availability.before}
+            <span className="text-red-700 underline decoration-2 underline-offset-[3px]">{availability.highlight}</span>
+            {availability.after}
+          </p>
+          {visibleProjects.length > 0 ? (
+            <a
+              href="#work"
+              tabIndex={open ? 0 : -1}
+              className={`mt-2 block font-serif text-[13.5px] leading-snug text-[#6b5233] italic underline decoration-[#6b5233]/30 underline-offset-2 hover:decoration-[#6b5233] ${focusRing}`}
+            >
+              {availability.aside} <span aria-hidden="true">↓</span>
+            </a>
+          ) : (
+            <p className="mt-2 font-serif text-[13.5px] leading-snug text-[#6b5233] italic">{availability.aside}</p>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -187,20 +287,11 @@ export default function App() {
         <section id="top" className="grid gap-10 pt-16 pb-16 md:pt-24 md:pb-20 lg:grid-cols-[1fr_340px] lg:items-end">
           <div>
             <p className="text-[12px] font-semibold tracking-[0.18em] text-gold-600 uppercase">{profile.location}</p>
-            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <div className="mt-4 flex flex-wrap items-start gap-x-8 gap-y-3">
               <h1 className="font-serif text-[44px] leading-[1.05] font-semibold tracking-tight text-navy-900 md:text-[64px]">
                 {profile.name}
               </h1>
-              {availability.show && (
-                <p className="max-w-[250px] border-l-2 border-gold-500 bg-white py-2.5 pr-3.5 pl-3.5 shadow-[0_10px_24px_-18px_rgba(10,24,48,0.5)]">
-                  <span className="block font-serif text-[17px] leading-snug font-semibold text-navy-900">
-                    {availability.before}
-                    <span className="text-red-700 underline decoration-2 underline-offset-[3px]">{availability.highlight}</span>
-                    {availability.after}
-                  </span>
-                  <span className="mt-1 block text-[12.5px] leading-snug text-slate-500 italic">{availability.aside}</span>
-                </p>
-              )}
+              {availability.show && <AvailabilityNote />}
             </div>
             <p className="mt-4 text-[18px] font-medium text-navy-800 md:text-[20px]">{profile.headline}</p>
             <p className="mt-6 max-w-2xl text-[16.5px] leading-relaxed text-slate-600">{profile.intro}</p>

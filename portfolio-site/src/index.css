@@ -4,6 +4,7 @@
    finance or advisory practice. */
 @theme {
   --font-sans: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-hand: 'Caveat Variable', 'Bradley Hand', cursive;
   --font-serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
   --color-paper: #fbfaf7;
   --color-rule: #e4e0d6;

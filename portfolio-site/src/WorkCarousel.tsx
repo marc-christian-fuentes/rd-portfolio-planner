@@ -34,56 +34,69 @@ function usePageSize() {
 
 /* ---------- The paper motion ---------- */
 
-const P = 'perspective(1600px)';
-const EXIT_MS = 640;
-const ENTER_MS = 820;
-const STAGGER_MS = 80;
-const ENTER_AFTER = 0.6; // the new cards start landing as the old ones are mostly gone
-const EXIT_EASE = 'cubic-bezier(.45,0,.75,.4)';
-const ENTER_EASE = 'cubic-bezier(.16,.84,.3,1)'; // a long, soft landing
-const REST_SHADOW = 'drop-shadow(0 0 0 rgba(10,24,48,0))';
+const P = 'perspective(1800px)';
+const FLIP_MS = 900; // one sheet turning over
+const STAGGER_MS = 130; // gap between sheets
+const FLIP_EASE = 'cubic-bezier(.45,.05,.25,1)'; // slow lift, quick turn, soft landing
+const PILE_MAX = 4; // sheets drawn in a pile, however many cards it holds
+const PILE_STEP = 5; // px each sheet peeks out from the one above
+const BACK = '#f6f3ec'; // the back of a sheet
 
-/** A card lifting from its trailing edge and flipping over, away in the direction of travel. */
-function exitFrames(dir: Dir): Keyframe[] {
-  const s = -dir; // which way it travels on screen
+/**
+ * A sheet turning over and travelling `dx` px sideways: it lifts at the
+ * trailing edge, rises off the page as it turns, and comes down flat
+ * on the other side. Angles: 0 is face up, 180 or -180 face down (the
+ * sign keeps every sheet turning the same way, like pages in a book).
+ */
+function flipFrames(dx: number, dir: Dir, from: number, to: number): Keyframe[] {
+  // Turning over to the left spins one way, to the right the other.
+  const turn = (t: number) => -dir * (from + (to - from) * t);
+  const lift = (z: number, y: number, t: number, tilt: number) =>
+    `${P} translate3d(${dx * t}px,${y}px,${z}px) rotateY(${turn(t)}deg) rotateZ(${-dir * tilt}deg)`;
   return [
-    { transform: `${P} translate3d(0,0,0) rotateY(0deg) rotateZ(0deg)`, filter: REST_SHADOW, opacity: 1 },
-    {
-      transform: `${P} translate3d(${s * 2}%,-8px,40px) rotateY(${s * 30}deg) rotateZ(${s * 1.2}deg)`,
-      filter: 'drop-shadow(0 18px 22px rgba(10,24,48,0.22))',
-      opacity: 1,
-      offset: 0.4,
-    },
-    {
-      transform: `${P} translate3d(${s * 24}%,-14px,70px) rotateY(${s * 92}deg) rotateZ(${s * 3}deg)`,
-      filter: 'drop-shadow(0 26px 30px rgba(10,24,48,0.18))',
-      opacity: 0,
-    },
+    { transform: lift(0, 0, 0, 0) },
+    { transform: lift(30, -6, 0.06, 1), offset: 0.14 },
+    { transform: lift(150, -28, 0.5, 2.5), offset: 0.52 },
+    { transform: lift(24, -5, 0.95, 0.6), offset: 0.86 },
+    { transform: lift(0, 0, 1, 0) },
   ];
 }
 
-/** A card floating in from the side it's coming from and settling flat on the page. */
-function enterFrames(dir: Dir): Keyframe[] {
-  const s = dir; // forward: arrives from the right
-  return [
-    {
-      transform: `${P} translate3d(${s * 14}%,-26px,110px) rotateX(14deg) rotateY(${-s * 12}deg) rotateZ(${s * 2.2}deg)`,
-      filter: 'drop-shadow(0 40px 36px rgba(10,24,48,0.10))',
-      opacity: 0,
-    },
-    { opacity: 1, offset: 0.22 },
-    {
-      transform: `${P} translate3d(${s * 0.6}%,-3px,10px) rotateX(2deg) rotateY(${-s * 1.5}deg) rotateZ(${s * 0.25}deg)`,
-      filter: 'drop-shadow(0 10px 12px rgba(10,24,48,0.16))',
-      offset: 0.72,
-    },
-    { transform: `${P} translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg)`, filter: REST_SHADOW, opacity: 1 },
-  ];
-}
+/** The sheet's shadow on the page: grows as it rises, tightens as it lands. (A filter would flatten the 3D turn, so it's a box-shadow on the sheet.) */
+const shadowFrames: Keyframe[] = [
+  { boxShadow: '0 0 0 rgba(10,24,48,0)' },
+  { boxShadow: '0 8px 14px -6px rgba(10,24,48,0.22)', offset: 0.14 },
+  { boxShadow: '0 30px 40px -18px rgba(10,24,48,0.28)', offset: 0.52 },
+  { boxShadow: '0 8px 14px -6px rgba(10,24,48,0.22)', offset: 0.86 },
+  { boxShadow: '0 0 0 rgba(10,24,48,0)' },
+];
 
-/** The shading that sweeps across a sheet as it turns. */
-const sheenExit: Keyframe[] = [{ opacity: 0 }, { opacity: 0.12, offset: 0.4 }, { opacity: 0.45 }];
-const sheenEnter: Keyframe[] = [{ opacity: 0.3 }, { opacity: 0.06, offset: 0.6 }, { opacity: 0 }];
+/** Shading as the sheet tips away from the light. */
+const shadeFrames: Keyframe[] = [{ opacity: 0 }, { opacity: 0.22, offset: 0.4 }, { opacity: 0.06, offset: 0.6 }, { opacity: 0 }];
+
+/** A pile of paper beside the cards: the projects before (left) or after (right) this page. */
+function Pile({ side, count, height }: { side: 'left' | 'right'; count: number; height: number }) {
+  const sheets = Math.min(count, PILE_MAX);
+  const out = side === 'left' ? -1 : 1;
+  return (
+    <div aria-hidden="true" className={`pointer-events-none absolute top-0 ${side === 'left' ? 'left-0' : 'right-0'} z-0`} style={{ height, width: 'var(--card-w)' }}>
+      {Array.from({ length: sheets }, (_, i) => {
+        const depth = sheets - i; // 1 = top sheet
+        return (
+          <span
+            key={i}
+            className="absolute inset-0 border border-rule transition-transform duration-300 ease-out"
+            style={{
+              background: BACK,
+              transform: `translate(${out * depth * PILE_STEP}px, ${(depth - 1) * 2}px) rotate(${out * (depth - 1) * 0.35}deg)`,
+              boxShadow: depth === sheets ? '0 10px 18px -12px rgba(10,24,48,0.35)' : '0 1px 2px rgba(10,24,48,0.06)',
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
 
 /* ---------- One project card ---------- */
 
@@ -107,10 +120,11 @@ function ProjectCard({ p, hidden }: { p: Project; hidden?: boolean }) {
       onMouseLeave={() => setHovered(false)}
       // The card and its summary share two rows with its neighbours, so the
       // buttons line up across the row and an open summary hangs below.
-      className="row-span-2 grid scroll-mt-24 grid-rows-subgrid gap-0 [backface-visibility:hidden] will-change-transform"
+      className="row-span-2 grid scroll-mt-24 grid-rows-subgrid gap-0 [transform-style:preserve-3d]"
     >
+      <div data-top className="relative [transform-style:preserve-3d]">
       <div
-        className={`relative flex flex-col border bg-white p-6 transition-[border-color,box-shadow] duration-300 motion-reduce:transition-none md:p-7 ${
+        className={`relative flex h-full flex-col border bg-white p-6 [backface-visibility:hidden] transition-[border-color,box-shadow] duration-300 motion-reduce:transition-none md:p-7 ${
           open ? 'border-navy-900/30 shadow-[0_24px_48px_-28px_rgba(10,24,48,0.45)]' : 'border-rule'
         }`}
       >
@@ -148,11 +162,15 @@ function ProjectCard({ p, hidden }: { p: Project; hidden?: boolean }) {
         </div>
 
         {/* Shading that sweeps across the sheet while it turns */}
-        <span data-sheen aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0" />
+        <span data-sheen aria-hidden="true" className="pointer-events-none absolute inset-0 bg-navy-950 opacity-0" />
+      </div>
+      {/* The back of the sheet, seen while it's turned over */}
+      <div aria-hidden="true" className="absolute inset-0 border border-rule [backface-visibility:hidden] [transform:rotateY(180deg)]" style={{ background: BACK }} />
       </div>
 
       {/* The summary: slides open on hover, or when the button is pressed. */}
       <div
+        data-drawer
         id={hidden ? undefined : panelId}
         className={`grid transition-[grid-template-rows] duration-500 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
         inert={!open}
@@ -238,40 +256,102 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
   const next = useCallback(() => goTo(page + 1, 1), [goTo, page]);
   const prev = useCallback(() => goTo(page - 1, -1), [goTo, page]);
 
-  // Run the flip: old sheets turn away, new ones are laid down.
+  // Piles: how many cards sit to the left and right of this page.
+  // While a flip runs, `adj` holds the cards still in the air.
+  const [adj, setAdj] = useState({ left: 0, right: 0 });
+  const [pileH, setPileH] = useState(0);
+  const leftCount = page * size + adj.left;
+  const rightCount = Math.max(0, projects.length - (page * size + shown.length)) + adj.right;
+
+  // Keep the piles as tall as the cards and as wide as one card.
   useLayoutEffect(() => {
-    if (!leaving) return;
+    const top = currentRef.current?.querySelector<HTMLElement>('[data-top]');
+    if (!top || !stage.current) return;
+    const measure = () => {
+      setPileH(top.offsetHeight);
+      stage.current?.style.setProperty('--card-w', `${top.offsetWidth}px`);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(top);
+    return () => ro.disconnect();
+  }, [page, size]);
+
+  // Run the flip: each sheet on the page turns over onto the pile on the
+  // side you're heading away from; then the next sheets come off the other
+  // pile, turn face up and are laid down in their places.
+  useLayoutEffect(() => {
+    if (!leaving || !stage.current) return;
     const out = Array.from(leavingRef.current?.querySelectorAll<HTMLElement>('[data-card]') ?? []);
     const inn = Array.from(currentRef.current?.querySelectorAll<HTMLElement>('[data-card]') ?? []);
     const { dir } = leaving;
-    // The card at the leading edge moves first.
-    const order = (i: number, n: number) => (dir === 1 ? i : n - 1 - i);
-    const anims: Animation[] = [];
+    const box = stage.current.getBoundingClientRect();
+    const cardW = inn[0]?.getBoundingClientRect().width ?? out[0]?.getBoundingClientRect().width ?? 0;
+    // The top sheet of each pile peeks one step out from under the outer card.
+    const leftX = box.left - PILE_STEP;
+    const rightX = box.right - cardW + PILE_STEP;
+    // Forward: old sheets go onto the left pile, new ones come off the right pile.
+    const dropX = dir === 1 ? leftX : rightX;
+    const takeX = dir === 1 ? rightX : leftX;
+    const dropSide = dir === 1 ? 'left' : 'right';
+    const takeSide = dir === 1 ? 'right' : 'left';
 
-    out.forEach((el, i) => {
-      const delay = order(i, out.length) * STAGGER_MS;
-      el.style.transformOrigin = dir === 1 ? 'left center' : 'right center';
-      anims.push(el.animate(exitFrames(dir), { duration: EXIT_MS, delay, easing: EXIT_EASE, fill: 'both' }));
-      const sheen = el.querySelector<HTMLElement>('[data-sheen]');
-      // darkest at the edge that lifts, lightest at the hinge
-      if (sheen) sheen.style.background = `linear-gradient(to ${dir === 1 ? 'right' : 'left'}, rgba(14,34,64,0) 0%, rgba(14,34,64,0.55) 100%)`;
-      if (sheen) anims.push(sheen.animate(sheenExit, { duration: EXIT_MS, delay, easing: EXIT_EASE, fill: 'both' }));
+    // Cards in the air don't count toward the piles yet.
+    setAdj({ [dropSide]: -out.length, [takeSide]: inn.length } as { left: number; right: number });
+
+    const anims: Animation[] = [];
+    const run = (el: HTMLElement, frames: Keyframe[], delay: number, fill: FillMode) => {
+      const a = el.animate(frames, { duration: FLIP_MS, delay, easing: FLIP_EASE, fill });
+      anims.push(a);
+      const shade = el.querySelector<HTMLElement>('[data-sheen]');
+      if (shade) anims.push(shade.animate(shadeFrames, { duration: FLIP_MS, delay, easing: FLIP_EASE, fill }));
+      const top = el.querySelector<HTMLElement>('[data-top]');
+      if (top) anims.push(top.animate(shadowFrames, { duration: FLIP_MS, delay, easing: FLIP_EASE, fill }));
+      return a;
+    };
+
+    // Old sheets: the one nearest the pile goes first; each lands on top of the last.
+    const outOrder = dir === 1 ? out : [...out].reverse();
+    outOrder.forEach((el, k) => {
+      const dx = dropX - el.getBoundingClientRect().left;
+      el.style.transformOrigin = 'center center';
+      el.style.zIndex = String(10 + k);
+      const drawer = el.querySelector<HTMLElement>('[data-drawer]');
+      if (drawer) drawer.style.visibility = 'hidden';
+      const a = run(el, flipFrames(dx, dir, 0, 180), k * STAGGER_MS, 'both');
+      a.finished.then(
+        () => {
+          el.style.visibility = 'hidden'; // it's now the top sheet of the pile
+          setAdj((p) => ({ ...p, [dropSide]: p[dropSide] + 1 }));
+        },
+        () => undefined,
+      );
     });
-    const enterStart = EXIT_MS * ENTER_AFTER;
-    inn.forEach((el, i) => {
-      const delay = enterStart + order(i, inn.length) * STAGGER_MS;
-      el.style.transformOrigin = 'center 30%';
-      anims.push(el.animate(enterFrames(dir), { duration: ENTER_MS, delay, easing: ENTER_EASE, fill: 'backwards' }));
-      const sheen = el.querySelector<HTMLElement>('[data-sheen]');
-      if (sheen) sheen.style.background = 'linear-gradient(180deg, rgba(14,34,64,0.35), rgba(14,34,64,0.1))';
-      if (sheen) anims.push(sheen.animate(sheenEnter, { duration: ENTER_MS, delay, easing: ENTER_EASE, fill: 'backwards' }));
+
+    // New sheets: the top of the other pile goes to the far slot first.
+    const outDone = Math.max(0, out.length - 1) * STAGGER_MS + FLIP_MS * 0.55;
+    const innOrder = dir === 1 ? inn : [...inn].reverse();
+    innOrder.forEach((el, k) => {
+      const dx = takeX - el.getBoundingClientRect().left; // where it starts, relative to its slot
+      el.style.transformOrigin = 'center center';
+      el.style.zIndex = String(30 - k);
+      const frames = flipFrames(-dx, dir, -180, 0).map((f) => ({
+        ...f,
+        transform: (f.transform as string).replace(/translate3d\(([-\d.]+)px/, (_m, x) => `translate3d(${Number(x) + dx}px`),
+      }));
+      const delay = outDone + k * STAGGER_MS;
+      run(el, frames, delay, 'backwards');
+      // It leaves the pile as soon as it lifts.
+      window.setTimeout(() => setAdj((p) => ({ ...p, [takeSide]: p[takeSide] - 1 })), delay + FLIP_MS * 0.1);
     });
 
     let cancelled = false;
     Promise.all(anims.map((a) => a.finished)).then(
       () => {
         if (cancelled) return;
+        inn.forEach((el) => (el.style.zIndex = ''));
         heightBefore.current = stage.current?.offsetHeight ?? null;
+        setAdj({ left: 0, right: 0 });
         setLeaving(null);
         busy.current = false;
       },
@@ -280,6 +360,7 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
     return () => {
       cancelled = true;
       anims.forEach((a) => a.cancel());
+      setAdj({ left: 0, right: 0 });
       busy.current = false;
     };
   }, [leaving]);
@@ -360,7 +441,7 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
       }}
     >
       {/* overflow-x-clip: the flipping cards may swing past the edge without adding a sideways scrollbar */}
-      <div className="-mx-5 overflow-x-clip px-5 md:-mx-8 md:px-8">
+      <div className="-mx-5 overflow-x-clip px-5 py-2 md:-mx-8 md:px-8">
         <div
           ref={stage}
           className={`grid ${many ? 'touch-pan-y' : ''}`}
@@ -368,13 +449,18 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
           onPointerUp={onPointerUp}
           onPointerCancel={() => (touch.current = null)}
         >
-          <div ref={currentRef} key={`${size}-${page}`} className={`${pageGrid} [grid-area:1/1]`}>
+          {/* The piles sit under the outer cards, their edges peeking out */}
+          <div className="relative [grid-area:1/1]">
+            <Pile side="left" count={leftCount} height={pileH} />
+            <Pile side="right" count={rightCount} height={pileH} />
+          </div>
+          <div ref={currentRef} key={`${size}-${page}`} className={`${pageGrid} relative z-[1] [grid-area:1/1]`}>
             {shown.map((p) => (
               <ProjectCard key={p.slug} p={p} />
             ))}
           </div>
           {leaving && (
-            <div ref={leavingRef} key={`leaving-${leaving.key}`} aria-hidden="true" inert className={`${pageGrid} pointer-events-none z-10 [grid-area:1/1]`}>
+            <div ref={leavingRef} key={`leaving-${leaving.key}`} aria-hidden="true" inert className={`${pageGrid} pointer-events-none relative z-10 [grid-area:1/1]`}>
               {leaving.items.map((p) => (
                 <ProjectCard key={p.slug} p={p} hidden />
               ))}

@@ -232,7 +232,6 @@ export const skills = [
   'Microsoft Excel',
   'Claude and Claude Code',
   'MCP (Model Context Protocol)',
-  'Python',
   'Google Cloud Platform (GCP)',
   'Google Workspace',
   'Vercel',

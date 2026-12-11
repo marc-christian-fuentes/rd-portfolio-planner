@@ -72,7 +72,7 @@ export const expertise = [
   },
   {
     title: 'Finance systems',
-    text: 'Automating the reports nobody wants to build by hand, with Python and Google Cloud.',
+    text: 'Automating the reports nobody wants to build by hand.',
   },
 ];
 

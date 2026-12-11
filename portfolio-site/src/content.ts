@@ -29,6 +29,18 @@ export const profile = {
   },
 };
 
+/**
+ * THE NOTE BESIDE YOUR NAME at the top of the page.
+ * Set `show` to false to hide it. The word in `highlight` is shown in red and underlined.
+ */
+export const availability = {
+  show: true,
+  before: '',
+  highlight: 'Not',
+  after: ' currently looking for\u00a0a\u00a0role', // \u00a0 keeps "a role" together on one line
+  aside: '… but happy to share what I’ve learned so far, for free.',
+};
+
 /** The short facts beside your name at the top of the page. */
 export const credentials = [
   { value: '5+ years', label: 'in FP&A and financial analysis' },

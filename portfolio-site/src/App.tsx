@@ -5,6 +5,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import {
+  availability,
   certifications,
   credentials,
   education,
@@ -186,9 +187,21 @@ export default function App() {
         <section id="top" className="grid gap-10 pt-16 pb-16 md:pt-24 md:pb-20 lg:grid-cols-[1fr_340px] lg:items-end">
           <div>
             <p className="text-[12px] font-semibold tracking-[0.18em] text-gold-600 uppercase">{profile.location}</p>
-            <h1 className="mt-4 font-serif text-[44px] leading-[1.05] font-semibold tracking-tight text-navy-900 md:text-[64px]">
-              {profile.name}
-            </h1>
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <h1 className="font-serif text-[44px] leading-[1.05] font-semibold tracking-tight text-navy-900 md:text-[64px]">
+                {profile.name}
+              </h1>
+              {availability.show && (
+                <p className="max-w-[250px] border-l-2 border-gold-500 bg-white py-2.5 pr-3.5 pl-3.5 shadow-[0_10px_24px_-18px_rgba(10,24,48,0.5)]">
+                  <span className="block font-serif text-[17px] leading-snug font-semibold text-navy-900">
+                    {availability.before}
+                    <span className="text-red-700 underline decoration-2 underline-offset-[3px]">{availability.highlight}</span>
+                    {availability.after}
+                  </span>
+                  <span className="mt-1 block text-[12.5px] leading-snug text-slate-500 italic">{availability.aside}</span>
+                </p>
+              )}
+            </div>
             <p className="mt-4 text-[18px] font-medium text-navy-800 md:text-[20px]">{profile.headline}</p>
             <p className="mt-6 max-w-2xl text-[16.5px] leading-relaxed text-slate-600">{profile.intro}</p>
             <p className="mt-4 text-[14px] text-slate-500">

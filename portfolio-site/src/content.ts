@@ -23,7 +23,7 @@ export const profile = {
   // A draft intro in my words. Rewrite it in your own voice.
   intro:
     'I turn “what if we…” into a model you can actually click through. I work in FP&A, building forecasts, unit economics and the occasional spreadsheet that’s grown a little too ambitious, so leaders can make the call with real numbers behind it.',
-  current: 'FP&A and Systems Analyst at Novarc Technologies, where I am brewing with AI & Finance’s newest ingredients',
+  current: 'FP&A and Systems Analyst at Novarc Technologies, tinkering with systems and teaching the forecast to update itself.',
   links: {
     linkedin: 'https://www.linkedin.com/in/marc-christian-fuentes',
     github: 'https://github.com/marc-christian-fuentes',
@@ -72,7 +72,7 @@ export const expertise = [
   },
   {
     title: 'Finance systems',
-    text: 'Automating the reports nobody wants to build by hand, with Python and Google Cloud.',
+    text: 'Automating the reports nobody wants to build by hand.',
   },
 ];
 
@@ -232,7 +232,6 @@ export const skills = [
   'Microsoft Excel',
   'Claude and Claude Code',
   'MCP (Model Context Protocol)',
-  'Python',
   'Google Cloud Platform (GCP)',
   'Google Workspace',
   'Vercel',

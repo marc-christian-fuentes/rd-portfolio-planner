@@ -30,20 +30,18 @@ export const profile = {
 };
 
 /**
- * THE NOTE BESIDE YOUR NAME at the top of the page: a sticky note that folds
- * up once a visitor moves the mouse or scrolls.
- * `style` picks the look: 'brand' (cream, navy ink, brass pin),
- * 'classic' (yellow, black nail) or 'tape' (cream, held on with tape).
- * Set `show` to false to hide it. The word in `highlight` is shown in red and underlined.
- * `aside` is the smaller line underneath; it links to your Selected work.
+ * THE NOTE BESIDE YOUR NAME at the top of the page: a taped-up sticky note.
+ * Once a visitor moves the mouse or scrolls, it folds in three and shows the
+ * `folded` line, which links to Selected work. Hovering opens it again.
+ * Set `show` to false to hide it. The word in `highlight` is red and underlined.
  */
 export const availability = {
   show: true,
-  style: 'brand',
   before: '',
   highlight: 'not',
   after: ' currently looking for\u00a0a\u00a0role', // \u00a0 keeps "a role" together on one line
-  aside: '…in the meantime, feel free to browse my selected work',
+  aside: '…but always happy to swap notes on what i’ve picked up so far. coffee’s on me.',
+  folded: '…in the meantime, feel free to browse my selected work',
 };
 
 /** The short facts beside your name at the top of the page. */

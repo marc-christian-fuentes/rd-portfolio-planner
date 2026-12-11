@@ -26,7 +26,6 @@ const NAV = [
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500';
 const buttonPrimary = `inline-flex items-center gap-2 rounded-[3px] bg-navy-900 px-5 py-2.5 text-[14px] font-medium text-white hover:bg-navy-800 ${focusRing}`;
-const buttonSecondary = `inline-flex items-center gap-2 rounded-[3px] border border-navy-900/25 bg-white px-5 py-2.5 text-[14px] font-medium text-navy-900 hover:border-navy-900 ${focusRing}`;
 
 function Section({
   id,
@@ -57,61 +56,61 @@ function Section({
   );
 }
 
-type NoteLook = {
-  paper: string; // background of the note
-  ink: string; // handwriting colour
-  aside: string; // colour of the smaller second line
-  pin: 'nail' | 'brass' | 'tape';
-  tilt: string;
-};
+const NOTE_PAPER = 'linear-gradient(172deg, #fbf5e6 0%, #f4e9cd 60%, #eddcb4 100%)';
+const NOTE_W = 240; // px
+const PANEL_H = 64; // px: the note is three panels of this height
+const NOTE_EASE = 'cubic-bezier(.55,0,.25,1)';
 
-const noteLooks: Record<string, NoteLook> = {
-  // Classic yellow sticky note, like the photo.
-  classic: {
-    paper: 'linear-gradient(172deg, #fffbb8 0%, #fdf39a 55%, #f6e97f 100%)',
-    ink: '#1f1f1f',
-    aside: '#3d3d3d',
-    pin: 'nail',
-    tilt: '-rotate-[2deg]',
-  },
-  // Cream sticky note in the site's own colours: navy ink, brass pin.
-  brand: {
-    paper: 'linear-gradient(172deg, #fbf5e6 0%, #f4e9cd 60%, #eddcb4 100%)',
-    ink: '#0e2240',
-    aside: '#4a5466',
-    pin: 'brass',
-    tilt: '-rotate-[1.5deg]',
-  },
-  // Cream sticky note held on with a strip of tape instead of a pin.
-  tape: {
-    paper: 'linear-gradient(172deg, #fbf5e6 0%, #f4e9cd 60%, #eddcb4 100%)',
-    ink: '#0e2240',
-    aside: '#4a5466',
-    pin: 'tape',
-    tilt: 'rotate-[1.5deg]',
-  },
-};
+/** The front of the note, written out in full. Each panel shows its own third of it. */
+function NoteFront() {
+  return (
+    <div className="px-5 pt-6" style={{ width: NOTE_W, height: PANEL_H * 3 }}>
+      <p className="font-hand text-[27px] leading-[1.05] font-semibold text-navy-900">
+        {availability.before}
+        <span className="text-red-700 underline decoration-[2.5px] underline-offset-[5px]">{availability.highlight}</span>
+        {availability.after}
+      </p>
+      <p className="mt-2 font-hand text-[19px] leading-tight text-slate-600">{availability.aside}</p>
+    </div>
+  );
+}
+
+/** One third of the front: a window onto NoteFront at the given panel (0, 1 or 2). */
+function FrontSlice({ index }: { index: number }) {
+  return (
+    <div
+      className="absolute inset-0 overflow-hidden [backface-visibility:hidden]"
+      style={{ background: NOTE_PAPER, backgroundSize: `100% ${PANEL_H * 3}px`, backgroundPositionY: -index * PANEL_H }}
+    >
+      <div style={{ marginTop: -index * PANEL_H }}>
+        <NoteFront />
+      </div>
+      {/* a faint crease where the paper was folded */}
+      {index > 0 && <span className="absolute inset-x-0 top-0 h-px bg-[rgba(10,24,48,0.07)]" />}
+    </div>
+  );
+}
 
 /**
- * The availability note: a sticky note pinned beside the name.
- * The first time a visitor moves the mouse or scrolls, it folds up under its
- * pin and the space it took closes up. Hovering (or tapping) the folded note
- * opens it again, over the page.
+ * The availability note: a taped-up sticky note beside the name.
+ * The first time a visitor moves the mouse or scrolls, it folds up in three
+ * (bottom third tucks in, then the middle folds up over the top), and the
+ * folded note reads "in the meantime, browse my selected work". Hovering
+ * the folded note opens it again, over the page.
  */
 function AvailabilityNote() {
-  const [rolled, setRolled] = useState(false);
+  const [folded, setFolded] = useState(false);
   const [peek, setPeek] = useState(false);
-  const look = noteLooks[availability.style] ?? noteLooks.brand;
 
   useEffect(() => {
     const events = ['mousemove', 'scroll', 'wheel', 'touchmove'] as const;
     let armed = false;
     const fold = () => {
       if (!armed) return;
-      setRolled(true);
+      setFolded(true);
       events.forEach((e) => window.removeEventListener(e, fold));
     };
-    // A short pause so the note is seen before the first nudge folds it.
+    // A short pause so the note is read before the first nudge folds it.
     const timer = window.setTimeout(() => (armed = true), 900);
     events.forEach((e) => window.addEventListener(e, fold, { passive: true }));
     return () => {
@@ -120,74 +119,82 @@ function AvailabilityNote() {
     };
   }, []);
 
-  const open = !rolled || peek;
+  const closed = folded && !peek;
+  // Folding: the bottom third tucks in first, then the middle folds up.
+  // Opening: the same steps in reverse.
+  const step = (first: boolean) => ({
+    transition: `transform 450ms ${NOTE_EASE} ${first === closed ? 0 : 380}ms`,
+  });
 
   return (
     <div
-      className={`grid transition-[grid-template-rows] duration-700 ease-[cubic-bezier(.6,0,.3,1)] motion-reduce:transition-none ${
-        rolled ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'
-      }`}
-      onMouseEnter={() => rolled && window.matchMedia('(hover: hover)').matches && setPeek(true)}
+      // Takes the note's full height while open, then just the folded third
+      // (the page closes up underneath; a re-opened note hangs over the page).
+      className="transition-[height] delay-300 duration-500 motion-reduce:transition-none"
+      style={{ height: 8 + PANEL_H * (folded ? 1 : 3) + 4 }}
+      onMouseEnter={() => folded && window.matchMedia('(hover: hover)').matches && setPeek(true)}
       onMouseLeave={() => setPeek(false)}
     >
-      <div className={`relative z-30 min-h-[30px] w-[240px] pt-2 ${look.tilt}`}>
-        {/* What holds the note up */}
-        {look.pin === 'tape' ? (
-          <span
-            aria-hidden="true"
-            className="absolute top-[-2px] left-1/2 z-20 h-[22px] w-[78px] -translate-x-1/2 rotate-[-3deg] bg-[rgba(214,196,158,0.55)] shadow-[0_1px_2px_rgba(10,24,48,0.15)] [mask-image:linear-gradient(90deg,transparent_0,#000_4px,#000_calc(100%-4px),transparent_100%)]"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className={`absolute top-[8px] left-1/2 z-20 h-[12px] w-[12px] -translate-x-1/2 rounded-full shadow-[2px_3px_3px_rgba(0,0,0,0.35)] ${
-              look.pin === 'brass'
-                ? 'bg-[radial-gradient(circle_at_35%_30%,#f3dfae,#b8914f_55%,#7a5a28_100%)]'
-                : 'bg-[radial-gradient(circle_at_35%_30%,#8a8f98,#2a2d33_60%,#111_100%)]'
-            }`}
-          />
-        )}
-
-        {/* The folded-up note, shown once it has folded away */}
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-label={open ? 'Availability note' : 'Open the availability note'}
-          onClick={() => setPeek(!peek)}
-          style={{ background: look.paper }}
-          className={`absolute top-[6px] left-1/2 z-10 h-[16px] w-[200px] -translate-x-1/2 shadow-[0_3px_6px_-2px_rgba(10,24,48,0.35)] transition-opacity duration-300 motion-reduce:transition-none ${focusRing} ${
-            open ? 'pointer-events-none opacity-0' : 'opacity-100 delay-500'
-          }`}
+      <div className="relative z-30 rotate-[1.5deg] pt-2" style={{ width: NOTE_W }}>
+        {/* The tape */}
+        <span
+          aria-hidden="true"
+          className="absolute top-[-2px] left-1/2 z-40 h-[22px] w-[78px] -translate-x-1/2 rotate-[-3deg] bg-[rgba(214,196,158,0.6)] shadow-[0_1px_2px_rgba(10,24,48,0.15)] [mask-image:linear-gradient(90deg,transparent_0,#000_4px,#000_calc(100%-4px),transparent_100%)]"
         />
 
-        {/* The note itself */}
-        <div
-          aria-hidden={!open}
-          style={{ background: look.paper }}
-          className={`relative origin-top px-5 pt-6 pb-5 shadow-[0_1px_1px_rgba(10,24,48,0.08),0_14px_20px_-12px_rgba(10,24,48,0.4)] transition-[transform,opacity] duration-700 ease-[cubic-bezier(.6,0,.3,1)] after:pointer-events-none after:absolute after:inset-0 after:bg-[linear-gradient(135deg,transparent_72%,rgba(10,24,48,0.05))] motion-reduce:transition-none ${
-            open ? 'opacity-100 [transform:perspective(700px)_rotateX(0deg)_scaleY(1)]' : 'opacity-0 [transform:perspective(700px)_rotateX(-80deg)_scaleY(0.12)]'
-          }`}
-        >
-          <p className="font-hand text-[27px] leading-[1.05] font-semibold" style={{ color: look.ink }}>
-            {availability.before}
-            <span className="text-red-700 underline decoration-[2.5px] underline-offset-[5px]">{availability.highlight}</span>
-            {availability.after}
-          </p>
-          {visibleProjects.length > 0 ? (
-            <a
-              href="#work"
-              tabIndex={open ? 0 : -1}
-              style={{ color: look.aside }}
-              className={`mt-2 block font-hand text-[19px] leading-tight hover:underline ${focusRing}`}
+        <p className="sr-only">
+          {availability.before}
+          {availability.highlight}
+          {availability.after}. {availability.aside}
+        </p>
+
+        <div className="[perspective:900px]" aria-hidden="true">
+          <div className="[transform-style:preserve-3d]">
+            {/* Top third: stays taped to the page */}
+            <div
+              className="relative shadow-[0_8px_16px_-10px_rgba(10,24,48,0.35)]"
+              style={{ height: PANEL_H }}
             >
-              {availability.aside} <span aria-hidden="true">↓</span>
-            </a>
-          ) : (
-            <p className="mt-2 font-hand text-[19px] leading-tight" style={{ color: look.aside }}>
-              {availability.aside}
-            </p>
-          )}
+              <FrontSlice index={0} />
+            </div>
+
+            {/* Middle third: folds up over the top third; its back is the folded note's face */}
+            <div
+              className="absolute left-0 origin-top [transform-style:preserve-3d] motion-reduce:!transition-none"
+              style={{ top: PANEL_H, width: NOTE_W, height: PANEL_H, transform: `rotateX(${closed ? 180 : 0}deg)`, ...step(false) }}
+            >
+              <FrontSlice index={1} />
+              {/* The back of the middle third: what the folded note says */}
+              <div
+                className="absolute inset-0 flex items-center px-5 [backface-visibility:hidden] [transform:rotateX(180deg)] shadow-[0_6px_12px_-6px_rgba(10,24,48,0.35)]"
+                style={{ background: NOTE_PAPER }}
+              >
+                <p className="font-hand text-[19px] leading-tight text-navy-900">
+                  {availability.folded} <span>↓</span>
+                </p>
+              </div>
+
+              {/* Bottom third: tucks in behind the middle, against the page */}
+              <div
+                className="absolute left-0 origin-top [transform-style:preserve-3d] shadow-[0_14px_20px_-12px_rgba(10,24,48,0.4)] motion-reduce:!transition-none"
+                style={{ top: PANEL_H, width: NOTE_W, height: PANEL_H, transform: `rotateX(${closed ? -180 : 0}deg) translateZ(${closed ? -1 : 0}px)`, ...step(true) }}
+              >
+                <FrontSlice index={2} />
+                <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateX(180deg)]" style={{ background: NOTE_PAPER }} />
+              </div>
+            </div>
+          </div>
         </div>
+
+        {/* When folded, the whole note is a link to Selected work */}
+        {closed && visibleProjects.length > 0 && (
+          <a
+            href="#work"
+            aria-label={`${availability.folded}`}
+            className={`absolute top-2 left-0 z-50 ${focusRing}`}
+            style={{ width: NOTE_W, height: PANEL_H }}
+          />
+        )}
       </div>
     </div>
   );
@@ -334,16 +341,6 @@ export default function App() {
             <p className="mt-4 text-[14px] text-slate-500">
               Currently: <span className="text-ink">{profile.current}</span>
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#contact" className={buttonPrimary}>
-                Get in touch
-              </a>
-              {visibleProjects.length > 0 && (
-                <a href="#work" className={buttonSecondary}>
-                  View selected work
-                </a>
-              )}
-            </div>
           </div>
 
           <dl className="bg-navy-900 px-7 py-6 text-white">

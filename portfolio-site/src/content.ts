@@ -13,6 +13,7 @@ export const showOnSite: Record<string, boolean> = {
   'ai-cost-model': true,
   'aws-cloud-cost-model': true,
   'saas-operating-model': true,
+  'sales-commission-calculator': true,
   greenlight: false, // Paused: active work in my current role.
 };
 
@@ -159,7 +160,7 @@ export const projects: Project[] = [
       'Built from the ground up: person-by-person headcount with raises, bonus and attrition, plus marketing, travel, software, facilities, consulting and R&D cost builds.',
       'Load monthly actuals and the forecast rolls forward from the real balance sheet. Switch between fiscal and calendar years, a 1, 3 or 5-year horizon, and four currencies.',
       'SaaS metrics (ARR, net and gross retention, CAC payback, burn multiple, Rule of 40) and a runway alert that says when to start raising.',
-      'Downloads a live, formula-driven Excel model, plus versions laid out for Vena, Datarails and Cube so actuals from the ERP drop straight into the model.',
+      'Downloads a live, formula-driven Excel model that ties to the app to the dollar.',
     ],
     stack: ['React', 'TypeScript', 'Recharts', 'Excel (.xlsx)', 'Vercel'],
     image: '/projects/saas-operating-model.jpg',
@@ -167,6 +168,27 @@ export const projects: Project[] = [
     liveUrl: 'https://saas-operating-model.vercel.app',
     liveLabel: 'Try the model',
     note: 'All companies and figures are illustrative.',
+  },
+  {
+    slug: 'sales-commission-calculator',
+    name: 'Sales Commission Calculator',
+    kind: 'Interactive model',
+    tagline: 'Comp plans reps can trust and finance can audit',
+    year: '2026',
+    summary:
+      'A variable compensation calculator for a SaaS sales team: plans for account executives, SDRs, account managers, CSMs and managers turn every credited deal into a rep statement that can be traced line by line, with the commission accounting finance needs under ASC 340-40.',
+    highlights: [
+      'Quotas, tiered payout curves with accelerators and caps, splits and overlays, multi-year and prepay kickers, SPIFFs, ramp quotas and draws.',
+      'Trust built in: holds until the customer pays, clawbacks on early cancellations, a dispute log with response deadlines, and a statement for every rep.',
+      'Finance view: attainment, cost of sales, commission expense against cash paid, and the deferred commission asset amortized over the customer life. A what-if estimator and plan design scenarios price changes before they roll out.',
+      'Links to the SaaS Operating Model (bookings in, commission expense out) and downloads a live, formula-driven Excel model that ties to the app to the dollar.',
+    ],
+    stack: ['React', 'TypeScript', 'Recharts', 'Excel (.xlsx)', 'Vercel'],
+    image: '/projects/sales-commission-calculator.jpg',
+    imageAlt: 'Sales Commission Calculator dashboard: variable comp earned, reps at quota, cost of sales, commission expense against cash, and attainment by rep.',
+    liveUrl: 'https://saas-commission-calculator.vercel.app',
+    liveLabel: 'Try the model',
+    note: 'All companies, people and figures are illustrative.',
   },
   {
     slug: 'greenlight',

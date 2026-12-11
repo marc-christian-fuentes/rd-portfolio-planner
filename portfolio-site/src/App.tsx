@@ -1,7 +1,7 @@
 /**
  * The site: one page, built from content.ts.
  * Sections: intro with credentials, expertise, selected work (only the
- * projects switched on in `showOnSite`, each with a hover/tap summary), experience, credentials, contact.
+ * projects switched on in `showOnSite`, as a paper-flip carousel: see WorkCarousel.tsx), experience, credentials, contact.
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import {
@@ -14,8 +14,9 @@ import {
   profile,
   skills,
   visibleProjects,
-  type Project,
 } from './content';
+import { focusRing } from './ui';
+import WorkCarousel from './WorkCarousel';
 
 const NAV = [
   { href: '#expertise', label: 'Expertise', show: true },
@@ -24,26 +25,27 @@ const NAV = [
   { href: '#contact', label: 'Contact', show: true },
 ].filter((n) => n.show);
 
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500';
-const buttonPrimary = `inline-flex items-center gap-2 rounded-[3px] bg-navy-900 px-5 py-2.5 text-[14px] font-medium text-white hover:bg-navy-800 ${focusRing}`;
 
 function Section({
   id,
   number,
   title,
   intro,
+  wide,
   children,
 }: {
   id: string;
   number: string;
   title: string;
   intro?: string;
+  /** Put the heading above the content, so the content gets the full width. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 border-t border-rule py-16 md:py-20">
-      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[240px_1fr]">
-        <div>
+      <div className={`grid gap-x-12 gap-y-8 ${wide ? '' : 'lg:grid-cols-[240px_1fr]'}`}>
+        <div className={wide ? 'max-w-2xl' : ''}>
           <p className="text-[12px] font-semibold tracking-[0.18em] text-gold-600 uppercase">{number}</p>
           <h2 id={`${id}-title`} className="mt-2 font-serif text-[30px] leading-tight font-semibold text-navy-900">
             {title}
@@ -200,108 +202,6 @@ function AvailabilityNote() {
   );
 }
 
-const canHover = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-/**
- * A project card: name, hook and description up front. Hovering the card
- * (or tapping "Preview the summary" on a phone) opens the full summary:
- * screenshot, what it does and what it's built with.
- */
-function ProjectFeature({ p }: { p: Project }) {
-  const [hovered, setHovered] = useState(false);
-  const [pinned, setPinned] = useState(false);
-  const open = hovered || pinned;
-  const panelId = `${p.slug}-summary`;
-
-  return (
-    <article
-      id={p.slug}
-      aria-labelledby={`${p.slug}-title`}
-      onMouseEnter={() => canHover() && setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className={`scroll-mt-20 border bg-white transition-[border-color,box-shadow] duration-300 motion-reduce:transition-none ${
-        open ? 'border-navy-900/30 shadow-[0_24px_48px_-28px_rgba(10,24,48,0.45)]' : 'border-rule'
-      }`}
-    >
-      <div className="p-6 md:p-8">
-        <p className="text-[12px] font-semibold tracking-[0.14em] text-gold-600 uppercase">
-          {p.kind} · {p.year}
-        </p>
-        <h3 id={`${p.slug}-title`} className="mt-2 font-serif text-[28px] leading-tight font-semibold text-navy-900 md:text-[32px]">
-          {p.name}
-        </h3>
-        <p className="mt-2 font-serif text-[20px] leading-snug text-gold-600 italic md:text-[22px]">{p.tagline}</p>
-        <p className="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-slate-600">{p.summary}</p>
-
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          {p.liveUrl && (
-            <a href={p.liveUrl} target="_blank" rel="noreferrer" className={buttonPrimary}>
-              {p.liveLabel ?? 'Open it'} <span aria-hidden="true">→</span>
-            </a>
-          )}
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={panelId}
-            onClick={() => {
-              setPinned(!open);
-              setHovered(false);
-            }}
-            className={`inline-flex items-center gap-2 rounded-[3px] px-0 py-2.5 text-[14px] font-medium text-navy-900 hover:text-navy-800 sm:px-3 ${focusRing}`}
-          >
-            {open ? 'Hide the summary' : 'Preview the summary'}
-            <span
-              aria-hidden="true"
-              className={`inline-block transition-transform duration-300 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
-            >
-              ▾
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {/* The summary: slides open on hover, or when the button is pressed. */}
-      <div
-        id={panelId}
-        className={`grid transition-[grid-template-rows] duration-500 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
-        inert={!open}
-      >
-        <div className="overflow-hidden">
-          <div className="grid gap-8 border-t border-rule bg-navy-100/40 p-6 md:p-8 lg:grid-cols-[1.05fr_1fr]">
-            <a href={p.liveUrl} target="_blank" rel="noreferrer" className={`group block self-start ${focusRing}`} aria-label={`${p.liveLabel ?? 'Open'}: ${p.name}`}>
-              <img
-                src={p.image}
-                alt={p.imageAlt}
-                width={1280}
-                height={800}
-                loading="lazy"
-                className="block aspect-[16/10] w-full border border-rule object-cover object-top shadow-[0_18px_40px_-20px_rgba(10,24,48,0.45)] transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
-              />
-            </a>
-            <div>
-              <h4 className="text-[12px] font-semibold tracking-[0.14em] text-gold-600 uppercase">What it does</h4>
-              <ul className="mt-3 space-y-3">
-                {p.highlights.map((h) => (
-                  <li key={h} className="border-l-2 border-gold-500 pl-4 text-[14.5px] leading-relaxed text-ink">
-                    {h}
-                  </li>
-                ))}
-              </ul>
-              <h4 className="mt-6 text-[12px] font-semibold tracking-[0.14em] text-gold-600 uppercase">Built with</h4>
-              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-slate-500">
-                {p.stack.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
-              {p.note && <p className="mt-5 text-[12.5px] text-slate-500">{p.note}</p>}
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
 export default function App() {
   return (
     <>
@@ -371,12 +271,8 @@ export default function App() {
 
         {/* Selected work: only projects switched on in content.ts */}
         {visibleProjects.length > 0 && (
-          <Section id="work" number="02" title="Selected work" intro="Things I build after hours because I can’t help myself. Each one is live, so go poke at it. Hover over a project (or tap “Preview the summary”) for the full rundown.">
-            <div className="space-y-10">
-              {visibleProjects.map((p) => (
-                <ProjectFeature key={p.slug} p={p} />
-              ))}
-            </div>
+          <Section id="work" number="02" title="Selected work" wide intro="Things I build after hours because I can’t help myself. Each one is live, so go poke at it. Hover over a project (or tap “Preview the summary”) for the full rundown, and flip through the rest with the arrows.">
+            <WorkCarousel projects={visibleProjects} />
           </Section>
         )}
 

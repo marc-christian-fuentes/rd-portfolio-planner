@@ -117,24 +117,43 @@ function SummaryImage({ p }: { p: Project }) {
   );
 }
 
-function SummaryDetails({ p }: { p: Project }) {
+function WhatItDoes({ p, compact }: { p: Project; compact?: boolean }) {
   return (
     <>
       <h4 className="text-[12px] font-semibold tracking-[0.14em] text-gold-600 uppercase">What it does</h4>
-      <ul className="mt-3 space-y-3">
+      <ul className={compact ? 'mt-3 space-y-2.5' : 'mt-3 space-y-3'}>
         {p.highlights.map((h) => (
-          <li key={h} className="border-l-2 border-gold-500 pl-4 text-[14px] leading-relaxed text-ink">
+          <li key={h} className={`border-l-2 border-gold-500 pl-4 text-ink ${compact ? 'text-[13.5px] leading-snug' : 'text-[14px] leading-relaxed'}`}>
             {h}
           </li>
         ))}
       </ul>
-      <h4 className="mt-6 text-[12px] font-semibold tracking-[0.14em] text-gold-600 uppercase">Built with</h4>
+    </>
+  );
+}
+
+function BuiltWith({ p }: { p: Project }) {
+  return (
+    <>
+      <h4 className="text-[12px] font-semibold tracking-[0.14em] text-gold-600 uppercase">Built with</h4>
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-slate-500">
         {p.stack.map((s) => (
           <li key={s}>{s}</li>
         ))}
       </ul>
-      {p.note && <p className="mt-5 text-[12.5px] text-slate-500">{p.note}</p>}
+      {p.note && <p className="mt-4 text-[12.5px] text-slate-500">{p.note}</p>}
+    </>
+  );
+}
+
+/** Screenshot with "Built with" underneath it. */
+function ImageAndStack({ p }: { p: Project }) {
+  return (
+    <>
+      <SummaryImage p={p} />
+      <div className="mt-6">
+        <BuiltWith p={p} />
+      </div>
     </>
   );
 }
@@ -146,7 +165,8 @@ const GAP = 24; // px between cards (gap-x-6)
  * card itself keeps its size. With three across: beside an outer card it's
  * one wide panel (screenshot | details) over the other two; for the middle
  * card the screenshot sits over the left card and the details over the right.
- * With two across it covers the other card.
+ * With two across it covers the other card. It's exactly as tall as the
+ * cards, so it sits neatly on top of them.
  */
 function SummaryPopup({ p, col, size, open, hover }: { p: Project; col: number; size: number; open: boolean; hover: (on: boolean) => void }) {
   const colW = `((100% - ${(size - 1) * GAP}px) / ${size})`;
@@ -177,7 +197,7 @@ function SummaryPopup({ p, col, size, open, hover }: { p: Project; col: number; 
           inert={!open}
           onMouseEnter={() => canHover() && hover(true)}
           onMouseLeave={() => hover(false)}
-          className={`absolute top-0 z-30 min-h-full border border-navy-900/25 bg-white p-6 shadow-[0_30px_60px_-24px_rgba(10,24,48,0.5)] transition-[opacity,transform,visibility] duration-300 ease-out motion-reduce:transition-none md:p-7 ${
+          className={`absolute inset-y-0 z-30 overflow-y-auto overscroll-contain border border-navy-900/25 bg-white p-6 shadow-[0_30px_60px_-24px_rgba(10,24,48,0.5)] transition-[opacity,transform,visibility] duration-300 ease-out motion-reduce:transition-none md:p-7 ${
             open ? 'visible scale-100 opacity-100' : 'invisible scale-[.96] opacity-0'
           }`}
           style={{ ...place(b.start, b.span), transformOrigin: origin(b), transitionDelay: open ? `${i * 60}ms` : '0ms' }}
@@ -186,12 +206,12 @@ function SummaryPopup({ p, col, size, open, hover }: { p: Project; col: number; 
           <div className={`mt-4 ${b.split ? 'grid grid-cols-2 gap-7' : 'space-y-6'}`}>
             {b.parts.includes('image') && (
               <div>
-                <SummaryImage p={p} />
+                <ImageAndStack p={p} />
               </div>
             )}
             {b.parts.includes('details') && (
               <div>
-                <SummaryDetails p={p} />
+                <WhatItDoes p={p} compact />
               </div>
             )}
           </div>
@@ -204,8 +224,8 @@ function SummaryPopup({ p, col, size, open, hover }: { p: Project; col: number; 
 /* ---------- One project card ---------- */
 
 /**
- * Name, hook and description up front. Hovering the card (or tapping
- * "Preview the summary") opens the full summary: screenshot, what it does
+ * Name, hook and description up front. Hovering (or tapping)
+ * "Preview the summary" opens the full summary: screenshot, what it does
  * and what it's built with. On a laptop or tablet it pops up in front of
  * the neighbouring cards; on a phone it slides open below the card.
  */
@@ -221,8 +241,6 @@ function ProjectCard({ p, hidden, ctl }: { p: Project; hidden?: boolean; ctl?: S
       id={hidden ? undefined : p.slug}
       data-card
       aria-labelledby={hidden ? undefined : `${p.slug}-title`}
-      onMouseEnter={() => canHover() && setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
       // The card and its summary share two rows with its neighbours, so the
       // buttons line up across the row and an open summary hangs below.
       className="row-span-2 grid scroll-mt-24 grid-rows-subgrid gap-0 [transform-style:preserve-3d]"
@@ -253,6 +271,9 @@ function ProjectCard({ p, hidden, ctl }: { p: Project; hidden?: boolean; ctl?: S
             aria-expanded={open}
             aria-controls={panelId}
             tabIndex={hidden ? -1 : undefined}
+            // Hovering this button (not the whole card) previews the summary.
+            onMouseEnter={() => canHover() && setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
             onClick={() => {
               if (ctl) return ctl.toggle();
               setPinnedSelf(!open);
@@ -286,7 +307,10 @@ function ProjectCard({ p, hidden, ctl }: { p: Project; hidden?: boolean; ctl?: S
             <div className="border-x border-b border-rule bg-[#f3f5f8] p-6">
               <SummaryImage p={p} />
               <div className="mt-6">
-                <SummaryDetails p={p} />
+                <WhatItDoes p={p} />
+              </div>
+              <div className="mt-6">
+                <BuiltWith p={p} />
               </div>
             </div>
           </div>
@@ -325,7 +349,7 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
       window.clearTimeout(hoverTimer.current);
       if (on) setHoverSlug(slug);
       // a short grace period to move the mouse from the card onto the pop-up
-      else hoverTimer.current = window.setTimeout(() => setHoverSlug((h) => (h === slug ? null : h)), 160);
+      else hoverTimer.current = window.setTimeout(() => setHoverSlug((h) => (h === slug ? null : h)), 300);
     },
     toggle: () => {
       setHoverSlug(null);

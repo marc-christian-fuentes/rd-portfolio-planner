@@ -98,6 +98,46 @@ function Pile({ side, count, height }: { side: 'left' | 'right'; count: number; 
   );
 }
 
+/* ---------- The phone motion: a deck of cards ---------- */
+
+// On a phone there's one card on top of a deck. Going forward, the top card
+// slides out to the left and is tucked in at the back of the deck, which
+// reveals the next card under it. Going back, the card at the back of the
+// deck is pulled out on the other side (the right) and laid on top.
+const SHUFFLE_MS = 820; // one card being tucked under or pulled out
+const SHUFFLE_EASE = 'cubic-bezier(.45,.05,.3,1)';
+const DECK_MAX = 3; // sheets drawn peeking out under the top card
+const DECK_STEP = 7; // px each sheet peeks out below the one above
+const DECK_SHRINK = 0.03; // each sheet is a little narrower, so its sides show too
+const PULL_SIDE = 1; // going back, the card comes out on the right (-1 = left)
+
+/** Where a sheet `depth` down the deck sits (0 = the top card). */
+const deckAt = (depth: number) => `translate3d(0,${depth * DECK_STEP}px,0) scale(${1 - depth * DECK_SHRINK})`;
+
+/** The deck under the phone's card: the backs of the other projects' cards. */
+function Deck({ count, height }: { count: number; height: number }) {
+  const sheets = Math.min(count, DECK_MAX);
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0" style={{ height }}>
+      {Array.from({ length: sheets }, (_, i) => {
+        const depth = sheets - i; // deepest first, so the shallower ones sit on top
+        return (
+          <span
+            key={i}
+            className="absolute inset-0 border border-rule"
+            style={{
+              background: BACK,
+              transform: deckAt(depth),
+              transformOrigin: 'center bottom',
+              boxShadow: depth === sheets ? '0 10px 18px -12px rgba(10,24,48,0.35)' : '0 1px 2px rgba(10,24,48,0.06)',
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
 /* ---------- The summary ---------- */
 
 type SummaryControl = { open: boolean; hover: (on: boolean) => void; toggle: () => void };
@@ -373,7 +413,7 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
   }, [openSlug]);
 
   // The page being flipped away (only while it animates).
-  const [leaving, setLeaving] = useState<{ items: Project[]; key: string; dir: Dir } | null>(null);
+  const [leaving, setLeaving] = useState<{ items: Project[]; key: string; dir: Dir; phone: boolean } | null>(null);
   const busy = useRef(false);
   const stage = useRef<HTMLDivElement>(null);
   const currentRef = useRef<HTMLDivElement>(null);
@@ -389,7 +429,7 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
         return;
       }
       busy.current = true;
-      setLeaving({ items: shown, key: `${size}-${page}`, dir: d });
+      setLeaving({ items: shown, key: `${size}-${page}`, dir: d, phone: size === 1 });
       setFirst(to * size);
     },
     [page, pageCount, shown, size],
@@ -418,6 +458,66 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
     return () => ro.disconnect();
   }, [page, size]);
 
+  // Phone: tuck the top card in at the back of the deck (forward), or pull the
+  // back card out and lay it on top (back). Which card is in front is set on
+  // the two layers holding the old and new card, swapped halfway through.
+  const shuffle = (out: HTMLElement | undefined, inn: HTMLElement | undefined, dir: Dir) => {
+    const outLayer = leavingRef.current;
+    const innLayer = currentRef.current;
+    const done = () => {
+      setLeaving(null);
+      busy.current = false;
+    };
+    if (!out || !inn || !outLayer || !innLayer) {
+      done();
+      return;
+    }
+    const back = deckAt(Math.min(projects.length - 1, DECK_MAX));
+    const lift = '0 30px 40px -18px rgba(10,24,48,0.3)';
+    const flat = '0 0 0 rgba(10,24,48,0)';
+    const anims: Animation[] = [];
+    const play = (el: HTMLElement, frames: Keyframe[], fill: FillMode = 'both') =>
+      anims.push(el.animate(frames, { duration: SHUFFLE_MS, easing: SHUFFLE_EASE, fill }));
+    [out, inn].forEach((el) => (el.style.transformOrigin = 'center bottom'));
+    const outTop = out.querySelector<HTMLElement>('[data-top]');
+    const innTop = inn.querySelector<HTMLElement>('[data-top]');
+    const drawer = out.querySelector<HTMLElement>('[data-drawer]');
+    if (drawer) drawer.style.visibility = 'hidden';
+
+    // The moving card swings out to one side, then back in at its new depth.
+    const swing = (side: number) => `translate3d(${side * 78}%,-14px,0) rotate(${side * 5}deg) scale(1.01)`;
+    if (dir === 1) {
+      // Old card: out to the left, behind everything, into the back of the deck.
+      play(out, [{ transform: deckAt(0) }, { transform: swing(-1), offset: 0.45 }, { transform: back }]);
+      if (outTop) play(outTop, [{ boxShadow: flat }, { boxShadow: lift, offset: 0.45 }, { boxShadow: flat }]);
+      play(outLayer, [{ zIndex: 10 }, { zIndex: 10, offset: 0.5 }, { zIndex: -1, offset: 0.5 }, { zIndex: -1 }]);
+      // New card: it was the next one down, and settles into the top spot.
+      play(inn, [{ transform: deckAt(1) }, { transform: deckAt(1), offset: 0.2 }, { transform: deckAt(0) }], 'backwards');
+    } else {
+      // New card: out from the back of the deck on the other side, then on top.
+      play(inn, [{ transform: back }, { transform: swing(PULL_SIDE), offset: 0.5 }, { transform: deckAt(0) }], 'backwards');
+      if (innTop) play(innTop, [{ boxShadow: flat }, { boxShadow: lift, offset: 0.5 }, { boxShadow: flat }], 'backwards');
+      play(innLayer, [{ zIndex: -1 }, { zIndex: -1, offset: 0.48 }, { zIndex: 20, offset: 0.48 }, { zIndex: 20 }]);
+      // Old card: sinks one place down the deck as the other is laid on it.
+      play(out, [{ transform: deckAt(0) }, { transform: deckAt(0), offset: 0.45 }, { transform: deckAt(1) }]);
+    }
+
+    let cancelled = false;
+    Promise.all(anims.map((a) => a.finished)).then(
+      () => {
+        if (cancelled) return;
+        out.style.visibility = 'hidden';
+        done();
+      },
+      () => undefined,
+    );
+    return () => {
+      cancelled = true;
+      anims.forEach((a) => a.cancel());
+      busy.current = false;
+    };
+  };
+
   // Run the flip: each sheet on the page turns over onto the pile on the
   // side you're heading away from; then the next sheets come off the other
   // pile, turn face up and are laid down in their places.
@@ -426,6 +526,7 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
     const out = Array.from(leavingRef.current?.querySelectorAll<HTMLElement>('[data-card]') ?? []);
     const inn = Array.from(currentRef.current?.querySelectorAll<HTMLElement>('[data-card]') ?? []);
     const { dir } = leaving;
+    if (leaving.phone) return shuffle(out[0], inn[0], dir);
     const box = stage.current.getBoundingClientRect();
     const cardW = inn[0]?.getBoundingClientRect().width ?? out[0]?.getBoundingClientRect().width ?? 0;
     // The top sheet of each pile peeks one step out from under the outer card.
@@ -585,15 +686,21 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
       <div className="-mx-5 overflow-x-clip px-5 py-2 md:-mx-8 md:px-8">
         <div
           ref={stage}
-          className={`grid ${many ? 'touch-pan-y' : ''}`}
+          className={`grid ${many ? 'touch-pan-y' : ''} ${size === 1 ? 'isolate' : ''}`}
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
           onPointerCancel={() => (touch.current = null)}
         >
           {/* The piles sit under the outer cards, their edges peeking out */}
           <div className="relative [grid-area:1/1]">
-            <Pile side="left" count={leftCount} height={pileH} />
-            <Pile side="right" count={rightCount} height={pileH} />
+            {size === 1 ? (
+              <Deck count={projects.length - 1} height={pileH} />
+            ) : (
+              <>
+                <Pile side="left" count={leftCount} height={pileH} />
+                <Pile side="right" count={rightCount} height={pileH} />
+              </>
+            )}
           </div>
           <div ref={currentRef} key={`${size}-${page}`} className={`${pageGrid} relative z-[1] [grid-area:1/1]`}>
             {shown.map((p) => (

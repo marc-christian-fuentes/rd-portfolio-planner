@@ -103,13 +103,18 @@ function Pile({ side, count, height }: { side: 'left' | 'right'; count: number; 
 // On a phone there's one card on top of a deck. Going forward, the top card
 // slides out to the left and is tucked in at the back of the deck, which
 // reveals the next card under it. Going back, the card at the back of the
-// deck is pulled out on the other side (the right) and laid on top.
+// deck is pulled out on the same side (the left) and laid on top. A slow
+// swipe moves the card with your finger; let go and it finishes (or, if it
+// hasn't gone far enough, slides back).
 const SHUFFLE_MS = 820; // one card being tucked under or pulled out
 const SHUFFLE_EASE = 'cubic-bezier(.45,.05,.3,1)';
 const DECK_MAX = 3; // sheets drawn peeking out under the top card
 const DECK_STEP = 7; // px each sheet peeks out below the one above
 const DECK_SHRINK = 0.03; // each sheet is a little narrower, so its sides show too
-const PULL_SIDE = 1; // going back, the card comes out on the right (-1 = left)
+const PULL_SIDE = -1; // going back, the card comes out on the left, the same side forward uses (1 = right)
+const SWING = 0.78; // how far out to the side the moving card swings, as a share of its width
+const DRAG_COMMIT = 0.3; // let go past this share of the way to the side and the swap completes
+const FLICK = 0.45; // px per ms: a quick flick completes the swap however short it was
 
 /** Where a sheet `depth` down the deck sits (0 = the top card). */
 const deckAt = (depth: number) => `translate3d(0,${depth * DECK_STEP}px,0) scale(${1 - depth * DECK_SHRINK})`;
@@ -413,7 +418,7 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
   }, [openSlug]);
 
   // The page being flipped away (only while it animates).
-  const [leaving, setLeaving] = useState<{ items: Project[]; key: string; dir: Dir; phone: boolean } | null>(null);
+  const [leaving, setLeaving] = useState<{ items: Project[]; key: string; dir: Dir; phone: boolean; scrub: boolean; fromFirst: number } | null>(null);
   const busy = useRef(false);
   const stage = useRef<HTMLDivElement>(null);
   const currentRef = useRef<HTMLDivElement>(null);
@@ -421,16 +426,17 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
   const heightBefore = useRef<number | null>(null);
 
   const goTo = useCallback(
-    (to: number, dir?: Dir) => {
-      if (busy.current || to === page || to < 0 || to >= pageCount) return;
+    (to: number, dir?: Dir, scrub = false) => {
+      if (busy.current || to === page || to < 0 || to >= pageCount) return false;
       const d: Dir = dir ?? (to > page ? 1 : -1);
       if (reducedMotion()) {
         setFirst(to * size);
-        return;
+        return true;
       }
       busy.current = true;
-      setLeaving({ items: shown, key: `${size}-${page}`, dir: d, phone: size === 1 });
+      setLeaving({ items: shown, key: `${size}-${page}`, dir: d, phone: size === 1, scrub, fromFirst: page * size });
       setFirst(to * size);
+      return true;
     },
     [page, pageCount, shown, size],
   );
@@ -461,7 +467,11 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
   // Phone: tuck the top card in at the back of the deck (forward), or pull the
   // back card out and lay it on top (back). Which card is in front is set on
   // the two layers holding the old and new card, swapped halfway through.
-  const shuffle = (out: HTMLElement | undefined, inn: HTMLElement | undefined, dir: Dir) => {
+  // While a finger drags the phone card: the running animations (paused, and
+  // moved along with the finger), how far along it is, and how to let go.
+  const scrub = useRef<{ progress: number; set?: (p: number) => void; release?: (commit: boolean) => void } | null>(null);
+
+  const shuffle = (out: HTMLElement | undefined, inn: HTMLElement | undefined, dir: Dir, dragged: boolean, fromFirst: number) => {
     const outLayer = leavingRef.current;
     const innLayer = currentRef.current;
     const done = () => {
@@ -476,8 +486,13 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
     const lift = '0 30px 40px -18px rgba(10,24,48,0.3)';
     const flat = '0 0 0 rgba(10,24,48,0)';
     const anims: Animation[] = [];
-    const play = (el: HTMLElement, frames: Keyframe[], fill: FillMode = 'both') =>
-      anims.push(el.animate(frames, { duration: SHUFFLE_MS, easing: SHUFFLE_EASE, fill }));
+    // A tap eases the whole move. A drag runs at an even pace so the card
+    // stays under the finger, easing only the part after you let go.
+    const play = (el: HTMLElement, frames: Keyframe[], fill: FillMode = 'both') => {
+      // (when dragged, only the step from the swing into the deck is eased)
+      const fs = dragged ? frames.map((f, i) => ({ ...f, easing: i === frames.length - 2 ? 'cubic-bezier(.4,0,.2,1)' : 'linear' })) : frames;
+      anims.push(el.animate(fs, { duration: SHUFFLE_MS, easing: dragged ? 'linear' : SHUFFLE_EASE, fill }));
+    };
     [out, inn].forEach((el) => (el.style.transformOrigin = 'center bottom'));
     const outTop = out.querySelector<HTMLElement>('[data-top]');
     const innTop = inn.querySelector<HTMLElement>('[data-top]');
@@ -485,7 +500,7 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
     if (drawer) drawer.style.visibility = 'hidden';
 
     // The moving card swings out to one side, then back in at its new depth.
-    const swing = (side: number) => `translate3d(${side * 78}%,-14px,0) rotate(${side * 5}deg) scale(1.01)`;
+    const swing = (side: number) => `translate3d(${side * SWING * 100}%,-14px,0) rotate(${side * 5}deg) scale(1.01)`;
     if (dir === 1) {
       // Old card: out to the left, behind everything, into the back of the deck.
       play(out, [{ transform: deckAt(0) }, { transform: swing(-1), offset: 0.45 }, { transform: back }]);
@@ -503,17 +518,39 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
     }
 
     let cancelled = false;
+    let goingBack = false; // a drag let go too early: undo the swap
     Promise.all(anims.map((a) => a.finished)).then(
       () => {
         if (cancelled) return;
-        out.style.visibility = 'hidden';
+        if (goingBack) setFirst(fromFirst); // the old card is back where it started
+        else out.style.visibility = 'hidden';
+        scrub.current = null;
         done();
       },
       () => undefined,
     );
+
+    if (dragged && scrub.current) {
+      const s = scrub.current;
+      const set = (p: number) => anims.forEach((a) => (a.currentTime = p * SHUFFLE_MS));
+      anims.forEach((a) => a.pause());
+      set(s.progress);
+      s.set = set;
+      s.release = (commit) => {
+        s.set = undefined;
+        s.release = undefined;
+        goingBack = !commit;
+        anims.forEach((a) => {
+          a.playbackRate = commit ? 1 : -1.4;
+          a.play();
+        });
+      };
+    }
+
     return () => {
       cancelled = true;
       anims.forEach((a) => a.cancel());
+      scrub.current = null;
       busy.current = false;
     };
   };
@@ -526,7 +563,7 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
     const out = Array.from(leavingRef.current?.querySelectorAll<HTMLElement>('[data-card]') ?? []);
     const inn = Array.from(currentRef.current?.querySelectorAll<HTMLElement>('[data-card]') ?? []);
     const { dir } = leaving;
-    if (leaving.phone) return shuffle(out[0], inn[0], dir);
+    if (leaving.phone) return shuffle(out[0], inn[0], dir, leaving.scrub, leaving.fromFirst);
     const box = stage.current.getBoundingClientRect();
     const cardW = inn[0]?.getBoundingClientRect().width ?? out[0]?.getBoundingClientRect().width ?? 0;
     // The top sheet of each pile peeks one step out from under the outer card.
@@ -650,10 +687,41 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
     };
   }, [next, prev]);
 
-  // Swipe on a phone or tablet.
-  const touch = useRef<{ x: number; y: number } | null>(null);
+  // Swipe on a phone or tablet. On a phone the card follows the finger.
+  const touch = useRef<{ x: number; y: number; lastX: number; lastT: number; v: number; dir?: Dir } | null>(null);
   const onPointerDown = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse') touch.current = { x: e.clientX, y: e.clientY };
+    if (e.pointerType !== 'mouse') touch.current = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
+  };
+  const onPointerMove = (e: PointerEvent) => {
+    const t = touch.current;
+    if (!t || size !== 1 || reducedMotion()) return;
+    const dt = e.timeStamp - t.lastT;
+    if (dt > 0) t.v = (e.clientX - t.lastX) / dt;
+    t.lastX = e.clientX;
+    t.lastT = e.timeStamp;
+    const dx = e.clientX - t.x;
+    const dy = e.clientY - t.y;
+    if (!t.dir) {
+      // Start once the finger is clearly moving sideways.
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      const d: Dir = dx < 0 ? 1 : -1;
+      scrub.current = { progress: 0 };
+      if (!goTo(page + d, d, true)) {
+        scrub.current = null;
+        touch.current = null;
+        return;
+      }
+      t.dir = d;
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    }
+    const s = scrub.current;
+    if (!s) return;
+    // The finger's distance maps onto the swing out to the side (the first
+    // ~half of the move); the rest plays out when you let go.
+    const w = stage.current?.offsetWidth || 1;
+    const swingAt = t.dir === 1 ? 0.45 : 0.5;
+    s.progress = Math.max(0, Math.min(swingAt, (Math.abs(dx) / (w * SWING)) * swingAt));
+    s.set?.(s.progress);
   };
   const onPointerUp = (e: PointerEvent) => {
     const t = touch.current;
@@ -661,10 +729,25 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
     if (!t) return;
     const dx = e.clientX - t.x;
     const dy = e.clientY - t.y;
+    if (t.dir) {
+      const s = scrub.current;
+      if (!s) return;
+      const w = stage.current?.offsetWidth || 1;
+      const flicked = t.dir === 1 ? t.v < -FLICK : t.v > FLICK;
+      const commit = flicked || Math.abs(dx) / (w * SWING) > DRAG_COMMIT;
+      if (s.release) s.release(commit);
+      else scrub.current = null; // let go before the animation was built: it just plays through
+      return;
+    }
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) {
       if (dx < 0) next();
       else prev();
     }
+  };
+  const onPointerCancel = () => {
+    const t = touch.current;
+    touch.current = null;
+    if (t?.dir) scrub.current?.release?.(false);
   };
 
   const from = page * size + 1;
@@ -688,8 +771,9 @@ export default function WorkCarousel({ projects }: { projects: Project[] }) {
           ref={stage}
           className={`grid ${many ? 'touch-pan-y' : ''} ${size === 1 ? 'isolate' : ''}`}
           onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerCancel={() => (touch.current = null)}
+          onPointerCancel={onPointerCancel}
         >
           {/* The piles sit under the outer cards, their edges peeking out */}
           <div className="relative [grid-area:1/1]">

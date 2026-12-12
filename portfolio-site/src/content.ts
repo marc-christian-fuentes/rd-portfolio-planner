@@ -14,6 +14,7 @@ export const showOnSite: Record<string, boolean> = {
   'aws-cloud-cost-model': true,
   'saas-operating-model': true,
   'sales-commission-calculator': true,
+  'community-property-model': true,
   greenlight: false, // Paused: active work in my current role.
 };
 
@@ -189,6 +190,27 @@ export const projects: Project[] = [
     liveUrl: 'https://saas-commission-calculator.vercel.app',
     liveLabel: 'Try the model',
     note: 'All companies, people and figures are illustrative.',
+  },
+  {
+    slug: 'community-property-model',
+    name: 'Community Property Portfolio Model',
+    kind: 'Interactive model',
+    tagline: 'Older buildings turned into community spaces',
+    year: '2026',
+    summary:
+      'A portfolio model for a company that master-leases older commercial buildings in Western Canada and Ontario, renovates them, and earns from base tenants, co-working and one charity unit per building. It shows whether each building breaks even, what the company earns after tax, and how each building\u2019s independent charity is funded.',
+    highlights: [
+      'Per-building break-even rent, sensitivity tables and ROI (IRR, NPV, payback), with or without the lease renewal option.',
+      'Consolidated company P&L with Canadian small business tax, loss carry-forwards and the 75% charitable donation limit.',
+      'Each charity kept outside the consolidation, with its own P&L, grant pipeline and checks for private foundation risk.',
+      'Regional rents, wages and grants for 12 cities, each with a source and as-of date, and a live, formula-driven Excel model that ties to the app to the dollar.',
+    ],
+    stack: ['React', 'TypeScript', 'Recharts', 'Excel (.xlsx)', 'Vercel'],
+    image: '/projects/community-property-model.jpg',
+    imageAlt: 'Community Property Portfolio Model dashboard: total investment, portfolio IRR, buildings at break-even, net income, and revenue and profit by year.',
+    liveUrl: 'https://community-property-model.vercel.app',
+    liveLabel: 'Try the model',
+    note: 'All companies, buildings and figures are illustrative; regional data are estimates to verify.',
   },
   {
     slug: 'greenlight',

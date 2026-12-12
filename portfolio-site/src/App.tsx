@@ -62,6 +62,7 @@ const NOTE_PAPER = 'linear-gradient(172deg, #fbf5e6 0%, #f4e9cd 60%, #eddcb4 100
 const NOTE_W = 240; // px
 const PANEL_H = 64; // px: the note is three panels of this height
 const NOTE_EASE = 'cubic-bezier(.55,0,.25,1)';
+const FOLD_SCROLL = 220; // px of page scroll over which the note folds up, following the scroll
 
 /** The front of the note, written out in full. Each panel shows its own third of it. */
 function NoteFront() {
@@ -95,45 +96,66 @@ function FrontSlice({ index }: { index: number }) {
 
 /**
  * The availability note: a taped-up sticky note beside the name.
- * The first time a visitor moves the mouse or scrolls, it folds up in three
- * (bottom third tucks in, then the middle folds up over the top), and the
+ * As the visitor scrolls, it folds up in three at the pace of the scroll
+ * (bottom third tucks in, then the middle folds up over the top); scrolling
+ * back up before it's done unfolds it again. Moving the mouse first folds it
+ * in one go instead. Once folded it stays folded, and the
  * folded note reads "in the meantime, browse my selected work". Hovering
  * the folded note opens it again, over the page.
  */
 function AvailabilityNote() {
   const [folded, setFolded] = useState(false);
   const [peek, setPeek] = useState(false);
+  // How far the scroll has folded it: 0 = open, 1 = folded.
+  const [scrolled, setScrolled] = useState(0);
 
   useEffect(() => {
-    const events = ['mousemove', 'scroll', 'wheel', 'touchmove'] as const;
+    if (folded) return;
     let armed = false;
-    const fold = () => {
-      if (!armed) return;
-      setFolded(true);
-      events.forEach((e) => window.removeEventListener(e, fold));
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const p = Math.max(0, Math.min(1, window.scrollY / FOLD_SCROLL));
+        setScrolled(p);
+        if (p >= 1) setFolded(true);
+      });
     };
-    // A short pause so the note is read before the first nudge folds it.
+    // Mouse: a short pause so the note is read before the first nudge folds it.
+    const onMouse = () => armed && setFolded(true);
     const timer = window.setTimeout(() => (armed = true), 900);
-    events.forEach((e) => window.addEventListener(e, fold, { passive: true }));
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('mousemove', onMouse, { passive: true });
     return () => {
       window.clearTimeout(timer);
-      events.forEach((e) => window.removeEventListener(e, fold));
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('mousemove', onMouse);
     };
-  }, []);
+  }, [folded]);
 
   const closed = folded && !peek;
-  // Folding: the bottom third tucks in first, then the middle folds up.
-  // Opening: the same steps in reverse.
+  // While the scroll is folding it, each third turns with the scroll: the
+  // bottom third over the first half, the middle over the second.
+  const following = !folded;
+  const bottomTurn = closed ? 1 : following ? Math.min(1, scrolled * 2) : 0;
+  const middleTurn = closed ? 1 : following ? Math.max(0, scrolled * 2 - 1) : 0;
+  // Folding in one go: the bottom third tucks in first, then the middle folds
+  // up. Opening: the same steps in reverse.
   const step = (first: boolean) => ({
-    transition: `transform 450ms ${NOTE_EASE} ${first === closed ? 0 : 380}ms`,
+    transition: following ? 'transform 60ms linear' : `transform 450ms ${NOTE_EASE} ${first === closed ? 0 : 380}ms`,
   });
+  // The page only closes up once it's folded (closing up while scrolling would
+  // shift the page under the finger).
+  const panels = folded ? 1 : 3;
 
   return (
     <div
       // Takes the note's full height while open, then just the folded third
       // (the page closes up underneath; a re-opened note hangs over the page).
       className="transition-[height] delay-300 duration-500 motion-reduce:transition-none"
-      style={{ height: 8 + PANEL_H * (folded ? 1 : 3) + 4 }}
+      style={{ height: 8 + PANEL_H * panels + 4 }}
       onMouseEnter={() => folded && window.matchMedia('(hover: hover)').matches && setPeek(true)}
       onMouseLeave={() => setPeek(false)}
     >
@@ -163,7 +185,7 @@ function AvailabilityNote() {
             {/* Middle third: folds up over the top third; its back is the folded note's face */}
             <div
               className="absolute left-0 origin-top [transform-style:preserve-3d] motion-reduce:!transition-none"
-              style={{ top: PANEL_H, width: NOTE_W, height: PANEL_H, transform: `rotateX(${closed ? 180 : 0}deg)`, ...step(false) }}
+              style={{ top: PANEL_H, width: NOTE_W, height: PANEL_H, transform: `rotateX(${middleTurn * 180}deg)`, ...step(false) }}
             >
               <FrontSlice index={1} />
               {/* The back of the middle third: what the folded note says */}
@@ -179,7 +201,7 @@ function AvailabilityNote() {
               {/* Bottom third: tucks in behind the middle, against the page */}
               <div
                 className="absolute left-0 origin-top [transform-style:preserve-3d] shadow-[0_14px_20px_-12px_rgba(10,24,48,0.4)] motion-reduce:!transition-none"
-                style={{ top: PANEL_H, width: NOTE_W, height: PANEL_H, transform: `rotateX(${closed ? -180 : 0}deg) translateZ(${closed ? -1 : 0}px)`, ...step(true) }}
+                style={{ top: PANEL_H, width: NOTE_W, height: PANEL_H, transform: `rotateX(${bottomTurn * -180}deg) translateZ(${bottomTurn > 0.5 ? -1 : 0}px)`, ...step(true) }}
               >
                 <FrontSlice index={2} />
                 <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateX(180deg)]" style={{ background: NOTE_PAPER }} />
